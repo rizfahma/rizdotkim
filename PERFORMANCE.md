@@ -12,7 +12,7 @@ The original Pages headers mixed invalid assignment syntax with cache directives
 
 - Astro 7.4.13 renders all reading and archive content as HTML. Filtering uses title, summary, year, and topics without serializing article bodies or hydrating Solid/Fuse.
 - The user-selected JetBrains Mono headings use a real 800-weight local Latin subset. Sentient article fonts are local, unmodified official files, with the Fontshare license retained. The regular prose face is preloaded only on article/legal detail pages. Text remains available if fonts fail.
-- The requested dithered mathematical print is a static SVG: 6,690 bytes gzip. No drawing engine, animation framework, filter, or runtime render loop is needed.
+- The latest home artwork is a large background celestial relic: one static SVG at 21,461 bytes gzip. Secondary pages retain the 6,690-byte gzip Möbius mark. No drawing engine, animation framework, filter, or runtime render loop is needed.
 - Native Cmd/Ctrl+K search fetches its published-entry index only when opened: about 5.3 KB gzip. It has ordinary links, keyboard navigation, failure/empty states, and a normal search-page fallback.
 - Article text-size/font preferences were removed as requested. The mobile hero has a compact action gap. Navigation is fixed; previous, next, random, copy, saved entries, and guest replies are functional.
 - Analytics loads asynchronously after the main load event and idle delay, honoring Do Not Track. Comment reads wait until their section approaches; Turnstile waits until form interaction. Article embeds use native lazy loading.
@@ -34,7 +34,7 @@ The compressed archive is about 86% smaller than the starting build. New comment
 
 ## Matched local mobile sample
 
-Both builds used identical Python static servers on loopback. Chromium cache was disabled; viewport 390 × 844; CPU throttle 4×; network 150 ms RTT, 1.6 Mbit/s download, 750 Kbit/s upload. PerformanceObservers captured paint/layout shifts for eight seconds after each committed navigation. Analytics stayed enabled. A fresh browser session prevented observer duplication. These are single-run lab diagnostics, not field percentiles.
+Both builds used identical Python static servers on loopback. Chromium cache was disabled; viewport 390 × 844; CPU throttle 4×; network 150 ms RTT, 1.6 Mbit/s download, 750 Kbit/s upload. PerformanceObservers captured paint/layout shifts for eight seconds after each committed navigation. Analytics stayed enabled. A fresh browser session prevented observer duplication. These are single-run lab diagnostics, not field percentiles. The table below predates the final background-art revision; its dedicated follow-up appears below.
 
 | Route | Build | FCP | LCP | CLS | Load event |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -45,7 +45,13 @@ Both builds used identical Python static servers on loopback. Chromium cache was
 | /blog/ | after | 876 ms | 876 ms | 0.0022 | 1204 ms |
 | /blog/how-much-coffee/ | after | 884 ms | 884 ms | 0.0011 | 1271 ms |
 
-The final sampled main content paint is below one second on all three routes. The initial reading-controls insertion was removed; the final article CLS is 0.0011. Real devices, fonts, third-party availability, network location, and caches can produce different results.
+Before the background-art revision, sampled main content paint was below one second on all three routes. The initial reading-controls insertion was removed; the final article CLS is 0.0011. Real devices, fonts, third-party availability, network location, and caches can produce different results.
+
+## Background-art follow-up
+
+After the hero became a full-width background celestial relic, a fresh 390 × 844 browser context with the same 4× CPU and 150 ms / 1.6 Mbit/s network settings recorded FCP 784 ms, LCP 1168 ms, CLS 0.0011, and load 1153 ms on the local static server. The larger decorative image accounts for the later LCP; the text still paints first. The SVG is about 21 KB gzip and uses no runtime drawing code.
+
+Five viewport widths, from 320 through 1920 px, showed no horizontal overflow. The background spans the viewport on z-index 0; text and actions sit above it on z-index 2. The mobile action gap is 28 px. Seven repeated accessibility scans again found zero automatic violations; the darkened hero text also passes a manual worst-pixel contrast calculation.
 
 ## Validation
 

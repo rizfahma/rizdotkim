@@ -46,7 +46,7 @@ Without JavaScript, the archive lists every published entry and articles remain 
 - `site.ts`: saved entries, copy-link actions, feedback, outside-click and Escape handling for the native menu.
 - `reading.ts`: clipboard feedback and requestAnimationFrame-throttled reading progress.
 - `commands.ts`: native dialog, Cmd/Ctrl+K keyboard shortcut, lazily fetched published search index, common navigation/copy/random actions.
-- `public/artwork/mobius.svg`: build-time Bayer-dithered mathematical ribbon. No runtime drawing engine or animation loop.
+- `public/artwork/celestial-spindle.svg`: build-time dithered celestial relic, layered behind the full-width home hero. `mobius.svg` remains a small mark on other pages. Neither uses a runtime drawing engine or animation loop.
 - `comments.ts`: lazy independent comment retrieval, safe DOM rendering, replies, form validation, and on-demand Turnstile.
 - `analytics.ts`: preserves both existing analytics integrations, loads them after the main page’s load event plus an idle delay, and honors Do Not Track.
 
