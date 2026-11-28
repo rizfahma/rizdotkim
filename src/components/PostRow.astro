@@ -1,0 +1,12 @@
+---
+import type { CollectionEntry } from "astro:content"
+import { formatDate, readingTime } from "@lib/utils"
+import Icon from "@components/Icon.astro"
+interface Props { entry: CollectionEntry<"blog"> | CollectionEntry<"projects">; filterable?: boolean; heading?: "h2" | "h3" }
+const { entry, filterable = false, heading: Heading = "h3" } = Astro.props
+const { title, summary, date, tags } = entry.data
+const url = `/${entry.collection}/${entry.id}/`
+---
+<li class="post-row" data-entry={filterable ? "" : undefined} data-year={filterable ? String(date.getUTCFullYear()) : undefined} data-tags={filterable ? JSON.stringify(tags) : undefined} data-search={filterable ? `${title} ${summary} ${tags.join(" ")}`.toLocaleLowerCase() : undefined} data-post-id={entry.id}>
+  <div class="post-date"><time datetime={date.toISOString()}>{formatDate(date)}</time><span>{entry.collection === "blog" ? readingTime(entry.body ?? "") : "Project"}</span></div><div class="post-content"><Heading class="post-title"><a href={url}>{title}</a></Heading><p class="post-summary">{summary}</p><div class="post-actions"><a href={url} class="post-read">Read entry <Icon name="arrow-right" /></a><div class="post-utilities"><a class="icon-button" href={`${url}#comments`} aria-label="Read comments"><Icon name="comment" /></a><button class="icon-button" type="button" data-save-post={entry.id} aria-label="Save for later" aria-pressed="false" hidden><Icon name="bookmark" /></button><button class="icon-button" type="button" data-share-post={url} aria-label="Copy post link" hidden><Icon name="share" /></button></div></div></div>
+</li>

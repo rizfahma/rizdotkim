@@ -1,77 +1,34 @@
 ---
 title: "Privacy Policy"
-date: "03/07/2025"
+date: "2026-11-29"
 ---
 
-This Privacy Policy explains how **This Entity** ("Company," "we," "our," or "us") collects, uses, stores, and protects information from users ("you" or "User") of our website ("Site") and any products or services we provide. By using our Site or services, you agree to the terms of this Privacy Policy.
+This is Rizqi Fahma’s personal journal. You can read its articles without creating an account.
 
----
+## Comments
 
-#### Personal Identification Information
-We may collect personal identification information from Users in various ways, including when they visit our Site, register an account, subscribe to a newsletter, fill out a form, or interact with our services. This information may include, but is not limited to:
-- Name  
-- Email address  
-- Phone number  
-- Payment details (where applicable)
+To leave a guest comment, you provide a name and the text you want to publish. No email address or account is required. Your name, comment, submission time, and any reply relationship are stored in Cloudflare D1. Comments are reviewed before publication. Approved names and comments are visible to other readers; pending and rejected comments are not returned by the public comment API.
 
-Users may always choose not to provide certain information, but this may limit their ability to access specific features of the Site.
+Please do not include private contact details or information you do not want to become public. Comment records are retained so conversations can remain available and moderation decisions can be managed. To request correction or removal, contact me using the links on the [About page](/about/).
 
----
+## Spam protection
 
-#### Non-Personal Identification Information
-We may collect non-personal information about Users whenever they interact with our Site. This may include:
-- Browser type and version  
-- Device information  
-- Internet Service Provider (ISP)  
-- Pages visited and time spent on the Site  
-- Other anonymous usage data
+The comment form uses [Cloudflare Turnstile](https://www.cloudflare.com/privacypolicy/) for bot protection. It loads when you interact with the comment form, rather than when you begin reading an article. Cloudflare receives information needed to perform its security check.
 
-This information is used to improve our services and enhance user experience.
+The app also uses a secret-salted hash derived from the requesting IP address and the current hour to limit repeated submissions. The comment database does not store raw IP addresses. Temporary token fingerprints prevent reuse of a security check. Rate-limit entries expire after an hour and token fingerprints after ten minutes; expired entries are cleaned up when later comments are submitted.
 
----
+## Saved entries
 
-#### Web Browser Cookies
-Our Site may use "cookies" to enhance User experience. Cookies are small files stored on your device for record-keeping purposes and to track certain information.  
-- You may choose to disable cookies in your browser settings.  
-- Disabling cookies may affect some parts of the Site’s functionality.
+Bookmarks are stored locally in your browser. They are specific to that browser and are not sent to the comment API. Clearing your browser’s site data removes them.
 
----
+## Analytics and hosting
 
-#### How We Use Collected Information
-We may collect and use Users’ personal information for the following purposes:
-- **To improve customer service**: Information helps us respond more effectively to your requests.  
-- **To personalize user experience**: We may use data in the aggregate to understand how Users use our services.  
-- **To process payments**: Information you provide is used solely to fulfill an order or subscription.  
-- **To send periodic emails**: We may use the email address to send updates, respond to inquiries, or provide company news and service information.  
-- **To comply with legal obligations**: We may process data as required by applicable laws or regulations.
+The website is hosted on Cloudflare. Hosting and security services may process normal request information such as IP address, browser information, and the requested page.
 
----
+The site also uses its existing analytics scripts at `stats.mumentum.net` and `stats-collect.prugress.com`. They load after the page has finished loading. The website does not load those scripts when the browser sends the Do Not Track setting `1`.
 
-#### How We Protect Your Information
-We adopt appropriate data collection, storage, and processing practices, along with security measures, to protect your personal information against unauthorized access, alteration, disclosure, or destruction.  
-- Sensitive data (such as payment details) is transmitted over a secure SSL connection.  
-- Access to personal data is restricted to authorized personnel only.
+## External links and embeds
 
----
+Some articles contain links or embedded content from other websites. These services have their own privacy practices. Remote article frames are lazy-loaded. Earlier GitHub discussions remain linked separately and follow GitHub’s sign-in and privacy practices.
 
-#### Sharing Your Personal Information
-We do **not** sell, trade, or rent Users’ personal identification information to others.  
-We may share limited information with:
-- **Trusted third parties** that help us operate our business, such as payment processors or email service providers.  
-- **Legal authorities**, if required by law, regulation, or legal process.  
-
-All third-party partners are required to keep your information secure and confidential.
-
----
-
-#### Changes to This Privacy Policy
-We reserve the right to update or revise this Privacy Policy at any time. When we do, we will update the date at the top of this page. We encourage Users to frequently check this page for any changes to stay informed.  
-Your continued use of the Site after any modifications to this Privacy Policy will constitute your acknowledgment of the changes and your consent to abide by them.
-
----
-
-#### Contacting Us
-If you have any questions about this Privacy Policy or our data practices, please contact us at:  
-**Company**  
-
----
+This page will be updated when these features or data practices change.

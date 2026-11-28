@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="journal" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h6M10 12h6M10 16h4"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.75" cy="10.75" r="7.25"/><path d="m16 16 5 5"/></symbol>
+<symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></symbol>
+<symbol id="arrow-left" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></symbol>
+<symbol id="arrow-right" viewBox="0 0 24 24"><path d="m14 5 7 7-7 7M3 12h18"/></symbol>
+<symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+<symbol id="comment" viewBox="0 0 24 24"><path d="M21 11.5a9 9 0 0 1-9 9H4l-2 1v-9a9.5 9.5 0 1 1 19-1z"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M5 13H3v8h18v-8h-2"/></symbol>
+<symbol id="rss" viewBox="0 0 24 24"><path d="M4 4c9 0 16 7 16 16M4 11c5 0 9 4 9 9"/><circle cx="5" cy="19" r="1"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 5h3c5 0 7 14 12 14h3M17 15l4 4-4 4M3 19h3c5 0 7-14 12-14h3M17 1l4 4-4 4"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3 10 14M10 3H4v17h17v-6"/></symbol>
+<symbol id="arrow-up" viewBox="0 0 24 24"><path d="m5 10 7-7 7 7M12 3v18"/></symbol><symbol id="reply" viewBox="0 0 24 24"><path d="m9 5-7 7 7 7M2 12h12a7 7 0 0 1 7 7"/></symbol></defs></svg>

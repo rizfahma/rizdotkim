@@ -1,40 +1,10 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content"
+import { getCollection, type CollectionEntry } from "astro:content"
 import PageLayout from "@layouts/PageLayout.astro"
-import TopLayout from "@layouts/TopLayout.astro"
-import BottomLayout from "@layouts/BottomLayout.astro"
 import ArticleTopLayout from "@layouts/ArticleTopLayout.astro"
 import ArticleBottomLayout from "@layouts/ArticleBottomLayout.astro"
-
-// Create the static projects pages
-export async function getStaticPaths() {
-	const projects = await getCollection("projects")
-	return projects.map((project) => ({
-		params: { slug: project.slug },
-		props: project,
-	}))
-}
-
-// Get the requested project
+export async function getStaticPaths() { return (await getCollection("projects")).filter(entry => !entry.data.draft).map(entry => ({ params: { slug: entry.id }, props: entry })) }
 type Props = CollectionEntry<"projects">
 const project = Astro.props
-const { title, summary } = project.data
 ---
-
-<PageLayout title={title} description={summary}>
-  <div class="fixed inset-0 pointer-events-none overflow-hidden">
-    <div class="absolute -top-20 -right-20 w-[32rem] h-[32rem] bg-blue-500/[0.03] rounded-full blur-[100px]"></div>
-    <div class="absolute bottom-1/3 -left-16 w-[28rem] h-[28rem] bg-blue-400/[0.02] rounded-full blur-[80px]"></div>
-  </div>
-
-  <TopLayout>
-    <div class="animate">
-      <ArticleTopLayout entry={project} />
-    </div>
-  </TopLayout>
-  <BottomLayout>
-    <div class="animate">
-      <ArticleBottomLayout entry={project} />
-    </div>
-  </BottomLayout>
-</PageLayout>
+<PageLayout title={project.data.title} description={project.data.summary}><div class="reading-width article-page"><ArticleTopLayout entry={project} /><ArticleBottomLayout entry={project} /></div></PageLayout>

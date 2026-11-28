@@ -1,0 +1,9 @@
+---
+import Icon from '@components/Icon.astro'
+---
+<dialog class="command-menu" data-command-menu aria-labelledby="command-title">
+ <div class="command-top"><Icon name="search" /><h2 id="command-title" class="sr-only">Search and commands</h2><label for="command-query" class="sr-only">Search posts or commands</label><input id="command-query" type="search" placeholder="Search posts or jump somewhere…" autocomplete="off" spellcheck="false" /><button type="button" class="command-close" data-command-close aria-label="Close search">Esc</button></div>
+ <div class="command-results" data-command-results><p class="command-message" role="status">Loading the journal…</p></div>
+ <div class="command-footer"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>↵</kbd> Open</span><a href="/search/">Full search <Icon name="external" /></a></div>
+</dialog>
+<script src="../scripts/commands.ts"></script>

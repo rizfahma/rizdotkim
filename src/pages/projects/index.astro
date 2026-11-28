@@ -1,29 +1,7 @@
 ---
 import { getCollection } from "astro:content"
 import PageLayout from "@layouts/PageLayout.astro"
-import TopLayout from "@layouts/TopLayout.astro"
-import BottomLayout from "@layouts/BottomLayout.astro"
-import Projects from "@components/Projects"
-import { PROJECTS } from "@consts"
-
-const projects = (await getCollection("projects"))
-  .filter(project => !project.data.draft)
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-
-const tags = [...new Set(projects.flatMap(project => project.data.tags))]
-  .sort((a, b) => a.localeCompare(b))
+import Archive from "@components/Archive.astro"
+const entries = (await getCollection("projects")).filter(entry => !entry.data.draft).sort((a,b) => b.data.date.getTime() - a.data.date.getTime())
 ---
-
-<PageLayout title={PROJECTS.TITLE} description={PROJECTS.DESCRIPTION}>
-  <TopLayout>
-    <div class="animate">
-      <h1 class="text-4xl md:text-5xl font-extrabold tracking-tighter text-slate-900 font-display">{PROJECTS.TITLE}</h1>
-      <p class="mt-4 text-lg text-slate-600">{PROJECTS.DESCRIPTION}</p>
-    </div>
-  </TopLayout>
-  <BottomLayout>
-    <div class="animate">
-      <Projects client:load tags={tags} data={projects} />
-    </div>
-  </BottomLayout>
-</PageLayout>
+<PageLayout title="Projects" description="Things I’ve made and worked on."><div class="page-width archive-page"><header class="archive-heading"><h1>Made along the way<span>.</span></h1><p>A few projects<br />and experiments.</p></header><Archive entries={entries} /></div></PageLayout>

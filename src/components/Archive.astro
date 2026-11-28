@@ -1,0 +1,21 @@
+---
+import PostRow from "@components/PostRow.astro"
+import Icon from "@components/Icon.astro"
+import type { CollectionEntry } from "astro:content"
+interface Props { entries: (CollectionEntry<"blog"> | CollectionEntry<"projects">)[]; search?: boolean }
+const { entries, search = false } = Astro.props
+const years = [...new Set(entries.map(entry => entry.data.date.getUTCFullYear()))]
+const tags = [...new Set(entries.flatMap(entry => entry.data.tags))].sort((a,b) => a.localeCompare(b))
+---
+<div data-archive data-page-size="12" data-search-page={search ? "true" : "false"}>
+  <form class="archive-controls" role="search" action={search ? "/search/" : "/blog/"}>
+    <div class="search-field"><label for="entry-query">{search ? "Search entries" : "Find an entry"}</label><input id="entry-query" name="q" type="search" placeholder="Search posts..." autocomplete="off" /><button type="submit" aria-label="Submit search"><Icon name="search" /></button></div>
+    <div class="archive-selects"><label for="entry-year">Year<select id="entry-year" name="year" aria-label="Year"><option value="">All years</option>{years.map(year => <option value={String(year)}>{year}</option>)}</select></label><label for="entry-topic">Topic<select id="entry-topic" name="tag" aria-label="Topic"><option value="">All topics</option>{tags.map(tag => <option value={tag}>{tag}</option>)}</select></label><button class="reset-filters" type="reset">Reset</button></div>
+  </form>
+  <noscript><style is:inline>.archive-controls{display:none!important}</style><p class="archive-status">All entries are available below. Use your browser’s Find command to search this page.</p></noscript>
+  <p class="archive-status" data-results aria-live="polite" aria-atomic="true">{entries.length} entries to explore</p>
+  <ol class="post-list" data-entry-list>{entries.map(entry => <PostRow entry={entry} filterable />)}</ol>
+  <div data-empty class="empty-state" hidden><h2>No entries found.</h2><p>Try another word, year, or topic.</p><button type="button" data-reset>Show all entries</button></div>
+  <nav class="pagination" aria-label="Entry pages" data-pagination hidden><button type="button" data-previous>Previous</button><span data-page-status></span><button type="button" data-next>Next</button></nav>
+</div>
+<script src="../scripts/archive.ts"></script>

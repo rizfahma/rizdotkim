@@ -1,57 +1,36 @@
 {
-  "name": "astro-sphere",
+  "name": "rizdotkim",
   "type": "module",
   "version": "1.0.0",
   "engines": {
-    "node": ">=20.10.0"
-  },
-  "overrides": {
-    "rollup": ">=4.59.0",
-    "glob": ">=13.0.6",
-    "tar": ">=7.5.11",
-    "h3": ">=1.15.5",
-    "picomatch": ">=4.0.4",
-    "yaml": ">=2.8.3",
-    "vite": ">=8.0.5",
-    "@babel/core": ">=7.26.10",
-    "@babel/helpers": ">=7.26.10",
-    "@babel/runtime": ">=7.26.10"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "astro dev",
     "dev:network": "astro dev --host",
     "start": "astro dev",
-    "build": "astro check && astro build",
+    "build": "astro check && tsc -p tsconfig.functions.json --noEmit && astro build && node scripts/check-build.mjs",
     "preview": "astro preview",
-    "preview_network": "astro dev --host",
     "astro": "astro",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "preview:network": "astro preview --host",
+    "check:build": "node scripts/check-build.mjs",
+    "prebuild": "node scripts/ensure-reading-fonts.mjs && node scripts/generate-comment-posts.mjs",
+    "predev": "node scripts/ensure-reading-fonts.mjs && node scripts/generate-comment-posts.mjs",
+    "comments:local": "wrangler pages dev dist --ip 127.0.0.1 --port 4325",
+    "comments:migrate": "wrangler d1 migrations apply COMMENTS_DB --remote --env production",
+    "comments:moderate": "node scripts/moderate-comments.mjs"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.8",
-    "@astrojs/mdx": "^4.3.14",
+    "@astrojs/markdown-satteri": "^0.4.10",
     "@astrojs/rss": "^4.0.18",
     "@astrojs/sitemap": "^3.7.2",
-    "@astrojs/solid-js": "^6.0.1",
-    "@astrojs/tailwind": "^6.0.2",
-    "@tailwindcss/typography": "^0.5.19",
-    "astro": "^5.18.1",
-    "astro-compress": "^2.4.0",
-    "clsx": "^2.1.1",
-    "fuse.js": "^7.2.0",
-    "sharp": "^0.34.5",
-    "solid-js": "^1.9.12",
-    "sucrase": "3.35.1",
-    "tailwind-merge": "^3.5.0",
-    "tailwindcss": "^3.4.19",
-    "typescript": "^5.9.3",
-    "unstorage": "1.17.5",
-    "vite": "^8.0.5"
+    "astro": "^7.4.13"
   },
   "devDependencies": {
-    "glob": "13.0.6",
-    "picomatch": "4.0.4",
-    "yaml": "2.8.3"
+    "@astrojs/check": "^0.9.8",
+    "@cloudflare/workers-types": "^5.20261128.1",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.169.0",
+    "yaml": "^2.9.1"
   }
 }

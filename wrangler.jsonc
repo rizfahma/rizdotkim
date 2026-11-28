@@ -1,0 +1,35 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "fahma",
+  "pages_build_output_dir": "dist",
+  "compatibility_date": "2026-11-28",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "d1_databases": [
+    {
+      "binding": "COMMENTS_DB",
+      "database_name": "rizdotkim-comments-preview",
+      "database_id": "9ecc5571-70c1-41ce-8265-76bfebfe9103",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGXeDVBsxoC6SXSL"
+  },
+  "env": {
+    "production": {
+      "d1_databases": [
+        {
+          "binding": "COMMENTS_DB",
+          "database_name": "rizdotkim-comments",
+          "database_id": "6225bca2-fbeb-4b40-b02a-8bb400225d2a",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "vars": {
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAGXeDVBsxoC6SXSL"
+      }
+    }
+  }
+}

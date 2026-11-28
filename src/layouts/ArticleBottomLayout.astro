@@ -1,48 +1,19 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content"
-import ArrowCard from "@components/ArrowCard"
-
-type Props = { entry: CollectionEntry<"blog"> | CollectionEntry<"projects"> }
+import { getCollection, render, type CollectionEntry } from "astro:content"
+import Icon from '@components/Icon.astro'
+interface Props { entry: CollectionEntry<"blog"> | CollectionEntry<"projects"> }
 const { entry } = Astro.props
-const { collection } = entry
-const { Content } = await entry.render()
-
-const items = (await getCollection(collection)).filter(post => !post.data.draft).sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-const index = items.findIndex(x => x.slug === entry.slug)
-const prev = items[(index - 1 + items.length) % items.length]
-const next = items[(index + 1) % items.length]
-
-const randomPosts = collection === "blog" ? (() => { const allBlogPosts = items.filter(post => post.slug !== entry.slug); const shuffled = [...allBlogPosts].sort(() => 0.5 - Math.random()); return shuffled.slice(0, 3) })() : []
+const { Content } = await render(entry)
+const entries = (await getCollection(entry.collection)).filter(post => !post.data.draft).sort((a,b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id))
+const index = entries.findIndex(post => post.id === entry.id)
+const newer = entries[index - 1]
+const older = entries[index + 1]
+const alternatives = entries.filter(post=>post.id!==entry.id)
 ---
-
-<div class="space-y-12">
-  <article class="prose prose-slate max-w-none">
-    <Content />
-  </article>
-
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-8 border-t border-slate-200">
-    <a href={`/${prev.collection}/${prev.slug}`} class="card p-5 flex items-center gap-4 group">
-      <div class="min-w-0">
-        <div class="text-xs uppercase tracking-wider text-slate-500 mb-1">Previous</div>
-        <div class="font-semibold text-sm text-slate-900 truncate group-hover:text-blue-600 transition-colors duration-200">{prev.data.title}</div>
-      </div>
-      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400 group-hover:text-blue-500 rotate-180 transition-colors duration-200 flex-shrink-0"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-    </a>
-    <a href={`/${next.collection}/${next.slug}`} class="card p-5 flex items-center gap-4 group justify-end text-right">
-      <div class="min-w-0">
-        <div class="text-xs uppercase tracking-wider text-slate-500 mb-1">Next</div>
-        <div class="font-semibold text-sm text-slate-900 truncate group-hover:text-blue-600 transition-colors duration-200">{next.data.title}</div>
-      </div>
-      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400 group-hover:text-blue-500 transition-colors duration-200 flex-shrink-0"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-    </a>
-  </div>
-
-  {randomPosts.length > 0 && (
-    <div class="pt-8 border-t border-slate-200">
-      <h3 class="text-xl font-bold text-slate-900 mb-6 font-display">More to Read</h3>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {randomPosts.map((post) => (<ArrowCard entry={post} pill={true} />))}
-      </div>
-    </div>
-  )}
-</div>
+<article class="prose article-body" id="article-body"><Content /></article>
+<nav class="continue-reading" aria-label="Continue reading"><div class="continue-heading"><Icon name="journal" /><h2>Another page?</h2></div><div class="adjacent-posts">{older && <a href={`/${older.collection}/${older.id}/`} class="previous-entry"><span><Icon name="arrow-left" />Previous entry</span><strong>{older.data.title}</strong></a>}{newer && <a href={`/${newer.collection}/${newer.id}/`} class="next-entry"><span>Next entry<Icon name="arrow-right" /></span><strong>{newer.data.title}</strong></a>}</div>{alternatives.length>0&&<a class="random-entry" href={`/${alternatives[0].collection}/${alternatives[0].id}/`} data-random-entry data-random-paths={JSON.stringify(alternatives.map(post=>`/${post.collection}/${post.id}/`))}><Icon name="shuffle" /><span><strong>Take the scenic route</strong><small>Pick a random entry from the journal</small></span><Icon name="arrow-right" /></a>}</nav>
+<script>
+ document.querySelectorAll<HTMLAnchorElement>('[data-random-entry]').forEach(link=>{
+   link.addEventListener('click',()=>{try{const paths:unknown=JSON.parse(link.dataset.randomPaths||'[]');if(Array.isArray(paths)&&paths.length){const value=new Uint32Array(1);crypto.getRandomValues(value);const path=paths[value[0]%paths.length];if(typeof path==='string'&&/^\/(blog|projects)\//.test(path))link.href=path}}catch{}})
+ })
+</script>

@@ -1,0 +1,185 @@
+# Design law review
+
+Reviewed against the entire supplied design law on 29 November 2026. The final direction follows the user’s latest request: no X layout or sidebar, a more personal and spacious hero, and a focused reading view. Their explicit JetBrains-like heading preference, lightweight SVG icons, and shadcn-style controls take precedence over the default prohibitions on those techniques. The final design is light, neutral, and based on the author’s actual writing. The subsequent user-requested pass adds actual ExtraBold headings, unmodified Sentient article typography, a fixed top navigation, a static dithered Möbius artwork, and a native Cmd/Ctrl+K search/command dialog. Text-size and font-switch features were removed. The mobile hero action now follows the introduction closely, so the earlier viewport-height hero rule is intentionally superseded. No claim is made that avoiding a checklist alone creates a design.
+
+## Visual defaults: checked individually
+
+| Point | Result in this implementation |
+| --- | --- |
+| Lucide React package | No icon pack or React runtime. |
+| Em dashes | No new interface copy uses em dashes. Original article prose is retained. |
+| Pill / eyebrow badge | No decorative hero badge. |
+| Fraunces and Work Sans | Neither loaded. |
+| Glowy pill buttons | No glow, pill treatment, or gradient button. |
+| Oversized icon in colored tile | No icon tiles. |
+| Floating cards | No looping floating cards. |
+| Cut-off glow | No glow to clip. |
+| Kitchen-sink card | Entry rows use date, title, summary, and an opening glyph. No stacked chips, price, or CTA. |
+| Fake macOS / app window | No simulated application or dashboard. The page shows the actual author and real entries. |
+| Space Grotesk | Not loaded. |
+| Purple / blue-purple gradients | Neither used. |
+| Gradient pill + icon + text | Absent. |
+| Default CTA pair | There is one primary journal action. No filled/outlined CTA couplet. |
+| Three-tier pricing | Inapplicable to a personal journal; absent. |
+| Testimonial / decorative quote card | No invented testimonial or ornamental quote glyph. Article blockquotes are real source content. |
+| Gradient initials avatar | Absent. |
+| Pre-footer CTA banner | Absent. |
+| Gradient icon lockup | The existing personal RF mark is retained without a gradient tile or invented brand mark. |
+| Cormorant Garamond | Not loaded. |
+| Split hero | No image/product panel or conventional left/right marketing hero. The author’s name and introduction own the frame; the latest real entry sits in a separate lower row. |
+| Grid / graph-paper background | No graph-paper grid. |
+| Crude CSS/SVG illustration | A build-time Bayer-dithered Möbius ribbon is the user-requested nerdy artwork. No runtime canvas or invented product graphic. |
+| Accent-bar card | Absent. |
+| Background glow | Absent. |
+| Fake code window | Absent. Real Markdown code remains normal article content. |
+| Sora / JetBrains Mono | Sora is absent. JetBrains Mono is an explicit user preference and therefore an intentional exception to the default. |
+| Floating image tag | No image tags or image chips. |
+| Syne | Not loaded. |
+| Gradient headline | No gradient text. |
+| Archivo / Inter everywhere | Neither carries the interface. No all-caps athletic treatment. |
+| Hairline borders on every box | The X card/sidebar structure was removed. Fine structural separators remain in the reading index; native inputs and buttons use the user-requested shadcn treatment. |
+| Countdown timer | Absent. |
+| Card hover-lift | No card lifting or shadow bloom. |
+| Letterspaced serif wordmark | No serif wordmark. The existing mark is paired with a quiet author name in the header. |
+| Didone serif default | No Didone display face. Headings use the user-requested JetBrains Mono style. |
+| Monospace house voice | Monospace is intentionally used for headings at the user’s request. Running prose uses Sentient; metadata, menus, and form labels use system text. |
+| One label treatment everywhere | Headings, prose, metadata, buttons, and native form labels have separate roles. No tracked uppercase labels. |
+| Botched glass | No glass or blur approximation. |
+| Faint grid, restated | No full-page grid at any opacity. |
+| Botched fill animation | No fill/scale animation. |
+| Invisible entrance content | Content is visible by default. No opacity-zero reveal, IntersectionObserver entrance gate, or hydration requirement. |
+| Content sliced by an edge | No decorative notch or clipped paper corner remains. All titles and controls stay within their layout; long source titles wrap in full. |
+| Misaligned parallel columns | Adjacent article links share a grid with top-aligned labels. Entry rows share date and content axes; their natural height does not crop text. |
+| Text jammed against edge | 20–22 px minimum mobile page gutters; larger deliberate desktop margins. All sampled routes checked at 320 px. |
+| All-around shadow | Only the menu and transient feedback use a small directional shadow. Entries and ordinary buttons have none. |
+| Content flung to far edges | Hero/footer items use shared content margins and a deliberate grid. Reading text stays within one centered column; there is no sidebar. |
+| Missing / fake brand marks | No fictional customer wall or integration claim. Existing social destinations use honest text links. |
+| Chronic centering miss | SVG controls are centered with flex layout. Native selects and menu controls were checked at 320–1440 px. |
+| Shadow made with second box | No duplicate geometry used to fake depth. |
+| Icon / logo with box | No icons in tiles. |
+| Eyebrow tick | No little rule before a label. |
+| Oversized footer wordmark failure | No oversized footer wordmark. |
+| Colliding colors / hard seams | White and neutral ink, following the revised brief. No saturated accent bands, gradients, or image seams. |
+| Hard-edged shadow | Only restrained, low-offset menu/toast shadows are used. No second-panel silhouette. |
+| Text without contrast | The final Axe scan reported zero automatic violations on seven representative pages. Metadata and form text remain readable against white. |
+| Blurred duplicate silhouette | Absent. |
+| Dot below active navigation | Active navigation uses weight and color. |
+| Overlap clipping | No live content crosses an overflow-clipped section boundary. |
+| Cramped display type | The name is set on one controlled display line, with a spacious hero. Source titles remain readable and wrap without negative-tracking tricks or clipped line boxes. |
+| Grain over content | No grain is used in the final design. |
+| Cool blue-charcoal | No dark palette. The site remains in light mode. |
+| Pastel candy gradient | No multicolor gradient. |
+| Drifting gradient blobs | Absent. |
+| Radial object halo | Absent. |
+| Hero does not own first screen | The desktop hero is viewport-relative. On mobile the user explicitly asked to close the gap before the journal action, so the hero uses natural height with the artwork beside that action. |
+| Cream / beige background | No cream/beige. |
+| UI-kit gray | The user explicitly requested shadcn-style controls. Neutral gray is confined to supporting states and boundaries; white remains the primary reading surface. |
+| Google font rotation | JetBrains Mono was chosen by the user. The official OFL fonts were subset for Latin headings and served locally, about 14 KB per weight. No external font stylesheet is requested. |
+| Hover boop | Buttons never translate or scale. Only tonal state changes and a restrained arrow response are used. |
+| Inner-glow badge | No glowing status box or pulsing live dot. |
+| Off-center strike | No authored strike/cut line. Source article deletions remain native text decoration. |
+| Default hero stack | There is no decorative kicker or paired CTA. The large name/introduction and the lower journal/latest-entry row use different axes and deliberate spacing. |
+| Fixed background sheet | No fixed atmospheric sheet behind the site or navigation. |
+| Hard image seams | No full-bleed photographic band. |
+| Saturated accent | The interface stays within neutral ink tones. No bright accent sprayed across labels and buttons. |
+| Underline-fill hover | No animated underline. Prose links use static underlines. |
+| Sun/moon toggle / redrawn generic line set | No theme switch or imitation icon pack. Reader preferences control text, not a decorative theme mechanism. |
+| Bare unrounded decorative rules | No ornamental rails. Structural separators use a restrained rounded shape; native input boundaries indicate actual controls. |
+
+## Layout defaults: checked individually
+
+| Point | Result |
+| --- | --- |
+| Kicker + serif H2 | No decorative section kickers or serif display headings. |
+| Big serif statement block | No serif statement section or decorative pull quote. |
+| Inset enquire/form island | No enquiry island or form capture. |
+| Email pill + button | No email capture. |
+| Image card + overlay caption | No image-card template. |
+| Flat fill below the hero | The final brief calls for a focused personal reading view. The page uses spacing, type, real summaries, and useful reading actions rather than atmospheric filler or feature-card sections. |
+| Recycled house style | The final composition is based on the user’s requested spacious personal journal, with no SaaS marketing sequence or X sidebar/feed shell. |
+| Hero with right panel | No right-hand product or image panel. A compact text link to the latest real entry sits in the lower hero row. |
+| Multiline / dangling accent headline | The authored name is one line at sampled widths. Source article titles are retained in full and allowed to wrap at readable sizes. No isolated accent word. |
+| Filled + outlined button pair | Absent. |
+| Small label over large section heading | No decorative section kickers. |
+| Numbered steps on vertical rail | Absent. |
+| Stacked slop layouts | No feature/pricing/FAQ/CTA page sequence. |
+| SaaS meta-template | Inapplicable and absent. |
+| Metadata chips everywhere | Dates, reading time, and topics use text. The archive uses real native selects. |
+| Dead controls | Browser clicks exercised every control category: navigation, search, filters, reset, pagination, preferences, copy, saved entries, and comments. No-JavaScript views remove unsupported controls. |
+
+## Deeper design and craft decisions
+
+| Point | Decision / verification |
+| --- | --- |
+| Tasteful font swap alone | The final change includes personal navigation, a roomy hero, focused reading pages, saved entries, archive filtering, keyboard commands, and guest comments. |
+| Recolored skeleton | Both the editorial cover and X-style sidebar were removed. The final layout is a personal hero and mathematical print followed by a reading index. |
+| Standard footer | A small personal signature, genuine external destinations, and legal links share a simple grid. No four-column marketing footer or huge pasted wordmark. |
+| No icons at all | A small SVG sprite supplies meaningful search, bookmark, comment, share, RSS, and navigation marks. The user explicitly requested lightweight icons. |
+| Avoidance is not design | The author’s name, own introduction, real newest entry, bilingual archive, and reader utilities determine the composition. No invented product proof or ornamental scene is used. |
+| Real glass | Declined because the brief does not provide a meaningful refracting backdrop. |
+| Self-colored borders / tonal elevation | The focused layout uses no raised card grid. Controls have restrained native/shadcn-style boundaries. |
+| Bespoke geometry | The previous paper silhouette was removed. A separate dithered Möbius print gives the requested nerdy character without cutting live content. |
+| Bare icons | All directional marks are unboxed. |
+| Say less | The decorative labels, generic quotations, status claims, volume numbering, and repeated author/avatar rows were removed. |
+| Custom iconography | The icons are a small, lightweight SVG set explicitly requested by the user. They are not presented as a bespoke brand illustration system. |
+| Authored micro-interactions | Menus close on outside click/Escape, saves update their state with feedback, copy actions report their outcome, and the latest-entry arrow responds quietly. Buttons do not jump. |
+| Considered light | No artificial lighting is required by this journal composition. |
+| Premium noise | No noise or grain is used in the final focused direction. |
+| Glass button recipe | Not used; no effect is added merely because a recipe exists. |
+| Licensed type | Official JetBrains Mono OFL files, subset for this site with the license retained. No paid-font or external-hosting dependency. |
+| Full-page composition | The desktop hero occupies the first viewport; the mobile hero is deliberately more compact. The reading index uses a narrower shared axis. |
+| Real logo wall | No customer claims exist, so no logo wall was added. |
+| Blueprint/canvas texture | Not appropriate here; omitted. |
+| Inset islands | No enquiry/footer islands or generic card stack. |
+| Crafted SVG render | Not required for a text journal. No crude stand-in was invented. |
+| Glass gloss | No glass. |
+| Professional with heartbeat | Useful interactions include search/filtering, local bookmarks, reading preferences, copy feedback, a native menu, and guest conversation. Content never depends on an entrance animation. |
+| Fine micro-grid | Not needed; no grid backdrop. |
+| Grainy gradients | No large gradient to band. |
+| Scroll-authored motion | Only meaningful reading progress is scroll-driven. Reduced motion is respected; no content is revealed from a hidden animation state. |
+| Bottom footer wordmark | Not used. |
+
+## Signature formula and field notes
+
+| Point | Applied decision |
+| --- | --- |
+| Signature artifact | The author’s name, own introduction, actual newest entry, and a custom Bayer-dithered Möbius print form the personal signature. No fake application, unrelated artwork, or borrowed reference headline. |
+| Atmosphere | Deliberate white space and neutral ink follow the latest focused, personal brief. The mathematical print provides a restrained, specific visual detail; no glow is added. |
+| Layered depth | The small mathematical print is separate from readable foreground text. The navigation menu is the only persistent overlay pattern; it exists for actual options. |
+| Real populated artifact | Actual author text, original entries, real dates, honest reading times, and working reader actions, fixed navigation, and keyboard commands. |
+| Character in display type | User-selected JetBrains Mono headings, with Sentient prose. No second display family argues with it. |
+| Bespoke silhouette | Intentionally omitted from the final focused brief; no live content is cut or notched. |
+| Treated navigation | A compact top menu replaces all sidebars. Search, saved entries, RSS, and genuine external destinations remain accessible; the native disclosure also works without JavaScript. |
+| Real specificity | Original bilingual writing, actual employment entries, and genuine social links. No invented engagement counts or promoted sample projects. |
+| Cohesion | One white/neutral system, one heading family, one centered reading flow, and consistent controls. |
+| Creative is not stock realism | A mathematical ribbon is rendered from a real Möbius surface, with deterministic shading and ordered dithering. No unrelated stock image. |
+| Fontshare choice | Fontshare supplies Sentient for long-form reading. The user selected JetBrains-like headings; the source is the official JetBrains repository. Sentient prose files came directly from Fontshare and remain unmodified. |
+| Product as artifact | The product is writing. The page presents entries rather than a simulated application window. |
+| Reference language, not copied content | No reference headline or product screenshot was copied. |
+| Nice free grotesques can still be generic | No stock startup display pairing. The heading family follows the user’s explicit choice. |
+| Dead-looking is a failure | The final interface offers meaningful reader actions and clear state feedback without background animation or decorative movement. |
+| Accessible native foundations | Native buttons, selects, inputs, progress, and details use the browser’s tested behavior. No framework library is needed to replace those primitives. |
+| De-slop prebuilt pieces | No prebuilt marketing block is used. Native behavior receives journal-specific styling. |
+| Cohesion and restraint | No technique was added simply to satisfy the checklist. Space and readability take priority in the user’s latest brief. |
+
+
+## Evidence and limits
+
+The final layout was checked at 320, 390, 768, and 1440 CSS pixels across eight representative routes. The 115 browser assertions covered navigation, real menu clicks, filtering, browser history, saved-entry persistence after refresh, feedback, and the actual guest form. A separate no-JavaScript pass showed all 58 entries and the full article body.
+
+Seven representative pages had zero automatic Axe WCAG A/AA/2.1 AA violations. Some native controls still require manual contrast review; this is not an accessibility certification. Full-page desktop, mobile, archive, article, and comment-state screenshots were inspected.
+
+The review found and fixed low-contrast secondary text, imported duplicate H1s, date shifts at month/day boundaries, native-control accessible names, menu interaction targeting, and the reading-controls insertion that moved article text after first paint. The final reading layout removes the text preferences entirely and uses one deliberate prose face.
+
+Guest comments were tested against the actual local Pages Function and D1 binding, including approval, replies, safe literal markup rendering, replay/rate limits, and a failed spam-protection request that retained the reader’s draft. Remote preview/production stores were checked empty; no website deployment or real reader submission was made.
+
+The source blog, work, and project Markdown remain unchanged. The privacy page now explains the new real data practices. The current performance report separates local lab samples from the still-required real-domain mobile verification.
+
+
+## Final requested refinements
+
+The latest pass uses a genuine 800-weight JetBrains face for the hero and titles. The article face is now Sentient, with no size/font switches or saved text preferences. The navigation is fixed, its Telegram chat item is removed, and native Cmd/Ctrl+K search supports keyboard navigation, real journal results, common destinations, copy, random reading, and an explicit failure state. Search data is fetched only when needed.
+
+The dithered artwork is a deterministic Möbius surface rendered at build time, served as a 6.7 KB gzip SVG. It has no canvas, animation engine, shadow bloom, or grain over readable content. On mobile it sits beside the journal action so it adds no large vertical gap. The previous/next links show actual titles and directional icons; the random link opens a different published entry and has a working no-JavaScript fallback.
+
+All inherited checklist points were re-read after these changes. The specific user directions supersede the default warnings against JetBrains, serif/system pairings, small neutral control boundaries, and a compact mobile hero. No content relies on an entrance animation.

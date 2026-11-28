@@ -1,185 +1,24 @@
-# Chat System: Telegram ↔ Website Real-time Relay
+# Legacy Telegram relay
 
-## Overview
-A real-time chat widget on a website (riz.kim / fahma.pages.dev) that connects visitors directly to a Telegram bot for two-way communication.
+The current blog does not call this Worker. Its footer offers a normal link to the existing Telegram bot. The previous Solid chat widget also linked to Telegram; that client framework is no longer needed by the blog.
 
-## Architecture
-```
-┌─────────────────┐      ┌─────────────────────┐      ┌─────────────────┐
-│  Website Visitor │ ←──→ │ Cloudflare Worker  │ ←──→ │  Telegram Bot   │
-│  (Chat Widget)  │      │ chat-relay.rix888 │      │ rizdotkimbot   │
-└─────────────────┘      └─────────────────────┘      └─────────────────┘
-```
+`workers/chat-relay/` remains a separate Cloudflare Worker project with its own package file, Wrangler configuration, KV binding, deployment, and secrets. The blog build does not build or deploy it.
 
-## Components
+## Source map
 
-### 1. Cloudflare Worker (`workers/chat-relay/`)
+- `src/index.ts`: request routing, visitor messages, conversation storage, polling, WebSocket connections, presence, and Telegram webhook handling.
+- `src/telegram.ts`: Telegram API calls, input sanitization, and process-local rate limiting.
+- `src/types.ts`: environment and message/conversation types.
+- `wrangler.toml`: existing Worker bindings and deployment settings.
 
-**Files:**
-- `src/index.ts` - Main worker with all API endpoints
-- `src/telegram.ts` - Telegram Bot API helpers
-- `src/types.ts` - TypeScript interfaces
-- `wrangler.toml` - Worker config
+The handler includes `/api/send`, `/api/stream`, `/api/typing`, `/api/messages`, `/api/poll`, `/api/presence`, `/api/conversation`, `/api/health`, `/api/debug`, and `/webhook`.
 
-**API Endpoints:**
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/send` | POST | Visitor sends message to Telegram |
-| `/api/stream` | WebSocket | Real-time messaging (optional) |
-| `/api/poll` | GET | Poll for admin replies (polling fallback) |
-| `/webhook` | POST | Telegram sends messages here |
-| `/api/health` | GET | Health check |
+## Credentials and security boundary
 
-**Secrets (stored in Cloudflare):**
-- `TELEGRAM_BOT_TOKEN` = "8312474710:AAHN8VSRi2T8DLtgqgUymNGmun27s4Zm4pQ"
-- `ADMIN_CHAT_ID` = "432554828"
+An earlier version of this document contained a bot credential and an administrator identifier. They have been removed from the working copy. **Removal does not revoke credentials or remove them from Git history. The owner must rotate the exposed bot credential.** Never add the replacement value to this repository.
 
-**Worker URL:** `https://chat-relay.rix888.workers.dev`
+The environment expects `TELEGRAM_BOT_TOKEN` and `ADMIN_CHAT_ID` as Cloudflare secrets, along with the configured Worker URL and KV binding. Configure values through Cloudflare’s secret management; do not put them into shell arguments, client scripts, logs, or Markdown.
 
-### 2. Chat Widget (`src/components/ChatWidget.tsx`)
+The relay was not redeployed, repaired, or independently security-tested during the blog redesign. Before reconnecting it to an on-site UI, review conversation authorization, webhook verification, strict origins, input validation, durable rate limiting, and the use of mutable global maps for WebSocket state. Its older build dependencies also need their own upgrade and audit. Do not treat it as covered by the main blog’s dependency audit.
 
-**Features:**
-- SolidJS component
-- Dark theme, glassmorphism
-- Position: bottom-left, fixed
-- Fields: Name (required), Phone (optional), Telegram (optional), Message
-- Starts minimized (bubble only)
-- Session persistence via localStorage
-- Polls every 1 second for replies
-
-### 3. Integration
-
-Added to all Astro layouts:
-- `src/layouts/PageLayout.astro`
-- `src/layouts/BottomLayout.astro`
-- `src/layouts/ArticleBottomLayout.astro`
-
-```astro
-<ChatWidget client:only="solid-js" />
-```
-
-## How It Works
-
-### Visitor → You (Working)
-1. Visitor fills form (name, phone, telegram, message)
-2. POST to `/api/send`
-3. Worker sends to Telegram via Bot API
-4. You receive message on Telegram
-
-### You → Visitor (NOT WORKING - Issue)
-1. You send message on Telegram
-2. Telegram sends webhook to `/webhook`
-3. Worker adds message to `adminMessages` array
-4. Visitor polls `/api/poll` every 1 second
-5. Message should appear on chat
-
-## Current Issues
-
-### Issue: Two-way communication broken
-- Visitor → Admin works (messages arrive on Telegram)
-- Admin → Visitor does NOT work (polling returns empty)
-
-### Debug Commands
-```bash
-# Check if worker is running
-curl https://chat-relay.rix888.workers.dev/api/health
-
-# Check message queue
-curl https://chat-relay.rix888.workers.dev/api/debug
-
-# Test send from web
-curl -X POST https://chat-relay.rix888.workers.dev/api/send \
-  -H "Content-Type: application/json" \
-  -d '{"name": "Test", "text": "Hello"}'
-
-# Test poll
-curl "https://chat-relay.rix888.workers.dev/api/poll?since=0"
-
-# Test webhook manually
-curl -X POST https://chat-relay.rix888.workers.dev/webhook \
-  -H "Content-Type: application/json" \
-  -d '{"update_id":1,"message":{"message_id":1,"from":{"id":432554828},"chat":{"id":432554828},"text":"Hello"}}'
-```
-
-## Telegram Bot Setup
-- Bot: @rizdotkimbot
-- Token: 8312474710:AAHN8VSRi2T8DLtgqgUymNGmun27s4Zm4pQ
-- Webhook set: `https://api.telegram.org/botTOKEN/setWebhook?url=https://chat-relay.rix888.workers.dev/webhook`
-
-## Files Structure
-```
-rizdotkim/
-├── workers/chat-relay/
-│   ├── src/
-│   │   ├── index.ts      (main worker)
-│   │   ├── telegram.ts   (Bot API helpers)
-│   │   └── types.ts     (TypeScript types)
-│   ├── wrangler.toml
-│   └── package.json
-├── src/
-│   └── components/
-│       └── ChatWidget.tsx  (SolidJS chat UI)
-├── src/layouts/
-│   ├── PageLayout.astro
-│   ├── BottomLayout.astro
-│   └── ArticleBottomLayout.astro
-└── dist/  (built files)
-```
-
-## Expected Behavior
-
-### Working (Visitor → Admin)
-```javascript
-// Visitor sends message
-{ name: "John", phone: "+1234567890", telegram: "johndoe", text: "Hello" }
-
-// Telegram receives:
-👤 John | 📱 +1234567890 | 📨 @johndoe
-📝 Hello
-
-💬 Just reply with any message to send to the visitor!
-```
-
-### Should Work But Doesn't (Admin → Visitor)
-```javascript
-// Admin sends ANY message on Telegram: "Hi there!"
-
-// Visitor polls /api/poll?since=0
-{ messages: [{ id: "reply_123", text: "Hi there!", from: "admin", name: "You" }] }
-
-// Should appear in chat widget
-```
-
-## Deployment Commands
-
-```bash
-# Deploy Worker
-cd workers/chat-relay
-CLOUDFLARE_API_TOKEN=xxx CLOUDFLARE_ACCOUNT_ID=xxx npx wrangler deploy
-
-# Build Site
-cd /
-npm run build
-
-# Set webhook
-curl "https://api.telegram.org/botTOKEN/setWebhook?url=https://chat-relay.workers.dev/webhook"
-```
-
-## Known Problems
-
-1. **Admin replies don't reach visitors**
-   - Webhook receives admin messages (verified)
-   - Messages added to adminMessages array (verified)
-   - Polling returns empty arrays (BUG)
-
-2. **Possible causes:**
-   - Chat ID comparison issue (ADMIN_CHAT_ID not matching)
-   - adminMessages array being cleared
-   - CORS blocking poll responses
-
-## What Needs Fixing
-
-The `/api/poll` endpoint should return messages when the admin sends from Telegram. Currently it returns `{"messages":[]}` even after sending messages via webhook.
-
----
-Last Updated: 2026-04-21
+See [the current project map](docs/PROJECT.md) for the website’s actual request path and deployment instructions.

@@ -1,43 +1,19 @@
-# Cloudflare Pages Performance Headers
+# Cloudflare Pages syntax: path, then indented Header: value.
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=()
+  Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'
 
-/*  Security Headers  */
-X-Frame-Options = "DENY"
-X-Content-Type-Options = "nosniff"
-Referrer-Policy = "strict-origin-when-cross-origin"
-Permissions-Policy = "geolocation=(), microphone=(), camera=()"
-
-/*  Performance Headers  */
-X-DNS-Prefetch-Control = "on"
-
-/*  Cache Static Assets  */
-/fonts/*
-  Cache-Control: "public, max-age=31536000, immutable"
-
+# Astro filenames contain content hashes and are safe to cache immutably.
 /_astro/*
-  Cache-Control: "public, max-age=31536000, immutable"
+  Cache-Control: public, max-age=31536000, immutable
+
+# Public filenames can change between releases. Revalidate instead of pinning
+# old code, fonts, or images in a visitor's browser for a year.
+/fonts/*
+  Cache-Control: public, max-age=86400, must-revalidate
 
 /js/*
-  Cache-Control: "public, max-age=31536000, immutable"
-
-/*.svg
-  Cache-Control: "public, max-age=31536000, immutable"
-
-/*.jpg
-  Cache-Control: "public, max-age=31536000, immutable"
-
-/*.png
-  Cache-Control: "public, max-age=31536000, immutable"
-
-/*.woff2
-  Cache-Control: "public, max-age=31536000, immutable"
-
-/*  HTML Pages  */
-/*.html
-  Cache-Control: "public, max-age=86400, must-revalidate"
-
-/*  Compress Text Assets  */
-/*.css
-  Cache-Control: "public, max-age=31536000, immutable"
-
-/*.js
-  Cache-Control: "public, max-age=31536000, immutable"
+  Cache-Control: public, max-age=0, must-revalidate

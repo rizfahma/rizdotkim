@@ -1,46 +1,67 @@
-# Performance Optimization Guide
+# Performance review: 29 November 2026
 
-## Implemented Optimizations
+## Diagnosis
 
-### 1. Bundle Size Reduction
-- **Reduced particle count**: From 1750+ to 775 total particles/stars (56% reduction)
-- **Code splitting**: ArrowCard and Search components now load separately
-- **Font optimization**: Only preload Regular and Medium variants
+The blog is prebuilt static HTML. There is no Astro SSR rendering process or database on the reading request path. The reported ten-second experience was not reproduced as a ten-second text paint locally; an intermittently stalled load lifecycle was reproduced. Real-domain mobile verification belongs to the release checks.
 
-### 2. Loading Performance
-- **Deferred animations**: Animate script now loads with `defer`
-- **Critical font preloading**: Only essential fonts preloaded
-- **DNS prefetch**: Added for external resources
+The starting archive serialized all article bodies into a Solid hydration payload: 569,839 bytes of HTML. The baseline also requested an external Google Fonts stylesheet, downloaded a 64 KB font twice through mismatched URLs, requested a nonexistent hard-coded stylesheet, and used entrance observers initialized after DOMContentLoaded. Deferred third-party analytics could hold up that lifecycle. Earlier baseline requests exceeded thirty seconds, although those services completed faster during the final matched sample.
 
-### 3. Caching Strategy
-- **Static assets**: 1-year cache with immutable flag
-- **HTML pages**: 1-day cache with revalidation
-- **Fonts/JS/CSS**: Long-term caching
+The original Pages headers mixed invalid assignment syntax with cache directives; redirects included a self-redirect and homepage-to-font rules. These were defects in the repository, not proof of a production redirect loop.
 
-### 4. Security Headers
-- **X-Frame-Options**: Prevent clickjacking
-- **X-Content-Type-Options**: Prevent MIME sniffing
-- **Referrer-Policy**: Control referrer information
-- **Permissions-Policy**: Block unnecessary features
+## Final implementation
 
-## Expected Performance Gains
+- Astro 7.4.13 renders all reading and archive content as HTML. Filtering uses title, summary, year, and topics without serializing article bodies or hydrating Solid/Fuse.
+- The user-selected JetBrains Mono headings use a real 800-weight local Latin subset. Sentient article fonts are local, unmodified official files, with the Fontshare license retained. The regular prose face is preloaded only on article/legal detail pages. Text remains available if fonts fail.
+- The requested dithered mathematical print is a static SVG: 6,690 bytes gzip. No drawing engine, animation framework, filter, or runtime render loop is needed.
+- Native Cmd/Ctrl+K search fetches its published-entry index only when opened: about 5.3 KB gzip. It has ordinary links, keyboard navigation, failure/empty states, and a normal search-page fallback.
+- Article text-size/font preferences were removed as requested. The mobile hero has a compact action gap. Navigation is fixed; previous, next, random, copy, saved entries, and guest replies are functional.
+- Analytics loads asynchronously after the main load event and idle delay, honoring Do Not Track. Comment reads wait until their section approaches; Turnstile waits until form interaction. Article embeds use native lazy loading.
+- Only /api/comments invokes the Pages Function. D1 and Turnstile do not participate in static reading requests. Preview and production use separate databases.
+- Hashed Astro assets receive immutable caching. Stable public fonts/assets revalidate. Security headers, canonical routes, UTC date handling, RSS, and actual 404 routing are corrected.
 
-- **Initial load**: 40-60% faster due to reduced particles
-- **Font loading**: 70% faster (only 2 variants vs 7)
-- **Cache hits**: Near-instant for returning visitors
-- **Mobile performance**: Significant improvement with fewer animations
+## Build payloads
 
-## Monitoring
+Both builds were compressed with the same Node gzip implementation for this comparison. These sizes are not Cloudflare Brotli transfer measurements. Search HTML grows because it includes actual readable results and reader actions; its old framework and fuzzy-search bundle are removed.
 
-Use these tools to verify improvements:
-- Google PageSpeed Insights
-- GTmetrix
-- WebPageTest
-- Chrome DevTools Lighthouse
+| File | Before HTML | After HTML | Before gzip | After gzip |
+| --- | ---: | ---: | ---: | ---: |
+| index.html | 39,562 B | 17,285 B | 9,302 B | 4,275 B |
+| blog/index.html | 569,839 B | 110,966 B | 110,247 B | 15,750 B |
+| blog/how-much-coffee/index.html | 39,081 B | 20,924 B | 10,852 B | 7,362 B |
+| search/index.html | 43,802 B | 112,379 B | 12,456 B | 15,897 B |
 
-## Next Steps (Optional)
+The compressed archive is about 86% smaller than the starting build. New comments and command code do not include a React, Solid, or animation runtime.
 
-1. **Image optimization**: Convert to WebP format
-2. **Service Worker**: Implement offline caching
-3. **Critical CSS**: Inline above-the-fold styles
-4. **Lazy loading**: Implement for images/components
+## Matched local mobile sample
+
+Both builds used identical Python static servers on loopback. Chromium cache was disabled; viewport 390 × 844; CPU throttle 4×; network 150 ms RTT, 1.6 Mbit/s download, 750 Kbit/s upload. PerformanceObservers captured paint/layout shifts for eight seconds after each committed navigation. Analytics stayed enabled. A fresh browser session prevented observer duplication. These are single-run lab diagnostics, not field percentiles.
+
+| Route | Build | FCP | LCP | CLS | Load event |
+| --- | --- | ---: | ---: | ---: | ---: |
+| / | before | 2124 ms | 2124 ms | 0 | 1590 ms |
+| /blog/ | before | 1392 ms | 1392 ms | 0 | 3997 ms |
+| /blog/how-much-coffee/ | before | 1148 ms | 1148 ms | 0 | 1718 ms |
+| / | after | 928 ms | 928 ms | 0.001 | 940 ms |
+| /blog/ | after | 876 ms | 876 ms | 0.0022 | 1204 ms |
+| /blog/how-much-coffee/ | after | 884 ms | 884 ms | 0.0011 | 1271 ms |
+
+The final sampled main content paint is below one second on all three routes. The initial reading-controls insertion was removed; the final article CLS is 0.0011. Real devices, fonts, third-party availability, network location, and caches can produce different results.
+
+## Validation
+
+- Clean npm ci; Astro and Function type checks; 69 generated HTML pages; 4,462 internal links/assets; published paths, RSS routing, single primary headings, and the 150 KB archive budget.
+- 152 release browser assertions, including 320/390/768/1440 px layouts, real navigation, keyboard search, fixed header, complete titles, random/previous/next entries, guest replies, and submission feedback.
+- Seventeen actual local Pages Function/D1 checks: persistence, moderation, replies, rejection, byte/length validation, cross-origin failure, replay protection, rate limits, and rejection of local dummy credentials on a production hostname.
+- An authenticated owner reply was published only to local D1 and independently read back, including quoted SQL-looking text preserved literally. Test rows are removed from local storage before handoff.
+- JavaScript-disabled checks retained all 58 entries, article prose, normal search navigation, and a working random-link fallback. Blocked command-module and failed search-index checks retained usable recovery paths.
+- Seven representative Axe WCAG A/AA/2.1 AA scans had zero automatic violations. Native-control contrast still needs human review; this is not an accessibility certification. The open command dialog is checked separately.
+- Root npm audit: zero known vulnerabilities at verification time. The separate legacy chat Worker is excluded.
+- Original blog/work/project Markdown remains unchanged. The privacy policy now describes actual comment and bookmark practices.
+
+## Release verification
+
+The Cloudflare project is fahma. A dedicated Turnstile widget, two D1 schemas, and separate preview/production secret stores are configured. Deploy the tested output and Pages Function together, then verify riz.kim and fahma.pages.dev, static/cache headers, 404 routing, the published search index, approved-comment reads, keyboard search, and a real cold mobile visit. Local tests use only Cloudflare's documented dummy keys; they do not prove a real production token can be submitted.
+
+A credential exposed in the older relay README was removed from the current source. Git history and the old service are not altered by that removal; its owner must rotate the exposed bot credential.
+
+References: [Cloudflare Pages headers](https://developers.cloudflare.com/pages/configuration/headers/), [Turnstile server verification](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), and [LCP measurement guidance](https://web.dev/articles/optimize-lcp).
