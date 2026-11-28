@@ -68,6 +68,7 @@ if (section) {
         document.head.append(script)
       })
       if (!window.turnstile) throw new Error('Spam protection could not load. Please try again.')
+      submissionMessage('')
       widget = window.turnstile.render(form.querySelector<HTMLElement>('[data-turnstile]')!, {sitekey,action:'blog_comment',theme:'light',size:'flexible',callback:(value:string)=>{token=value;if(submitStatus.dataset.error==='true'||submitStatus.textContent==='Loading the security check…')submissionMessage('')},'expired-callback':()=>{token='';submissionMessage('The security check expired. Please try again.',true);if(widget)window.turnstile?.reset(widget)},'error-callback':()=>{token='';submissionMessage('The security check could not complete. Please try again.',true)}})
     })().catch(error => { widgetPromise = null; submissionMessage(error instanceof Error ? error.message : 'Spam protection could not load.',true) })
     return widgetPromise
