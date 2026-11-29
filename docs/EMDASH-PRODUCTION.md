@@ -68,7 +68,7 @@ Comment, copy-link and love controls share one article action row. Phone labels 
 
 ## Release verification, 29 November 2026
 
-Deployed production Worker version `8afbdac0-d588-47fe-87e0-2f4247af20a3` and isolated preview version `972d64b0-85cc-4b55-9a62-c18dc1d0a181`. The retained Pages reaction origin is deployment `947161db`, from `codex/engagement-origin`.
+Deployed production Worker version `e6dcc2f5-f364-47ad-919c-877a0b21dfe8` and isolated preview version `972d64b0-85cc-4b55-9a62-c18dc1d0a181`. The retained Pages reaction origin is deployment `947161db`, from `codex/engagement-origin`.
 
 - Astro checks, standalone API types, notification Worker types, production build assertions and preview build assertions passed. The full npm dependency audit reported zero vulnerabilities.
 - Both deployed domains passed all 58 original article routes, one H1 and no reader React islands, search-index coverage, canonical RSS URLs, missing-post 404s and anonymous private-route rejection. Production also passed the dynamic legal/project routes.
@@ -82,3 +82,7 @@ Deployed production Worker version `8afbdac0-d588-47fe-87e0-2f4247af20a3` and is
 - Fresh Axe scans of home, archive and an article reported zero WCAG A/AA/2.1 AA violations. With JavaScript disabled, all 58 archive entries, the article body and the native More menu remained usable. These checks do not constitute accessibility certification.
 
 Private raw snapshots, browser evidence, billing research and local test credentials remain ignored in `output/`; none belongs in the repository. Financial account details are not part of these deployment notes.
+
+The final preservation pass restores the original two analytics providers only on `riz.kim`, after page load plus an idle delay, with Do Not Track honored. The isolated preview does not start those trackers.
+
+The repository's remaining dependency alerts were isolated to the undeployed legacy chat relay's Wrangler 3 development tooling. That package now uses Wrangler 4.169.1 and matching Workers types; its separate npm audit reports zero vulnerabilities and its compile-only dry run passes. The legacy service was not deployed or otherwise changed remotely.
