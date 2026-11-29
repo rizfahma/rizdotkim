@@ -11,6 +11,8 @@ To leave a guest comment, you provide a name and the text you want to publish. N
 
 Please do not include private contact details or information you do not want to become public. Comment records are retained so conversations can remain available and moderation decisions can be managed. To request correction or removal, contact me using the links on the [About page](/about/).
 
+New pending comments also trigger a private email alert to the owner through Cloudflare Email Service. The alert can include the submitted name, text, and article link. Delivery and retry records are stored with the comment so a failed email does not lose the submission.
+
 ## Spam protection
 
 The comment form uses [Cloudflare Turnstile](https://www.cloudflare.com/privacypolicy/) for bot protection. It loads when you interact with the comment form, rather than when you begin reading an article. Cloudflare receives information needed to perform its security check.

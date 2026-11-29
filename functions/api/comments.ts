@@ -1,7 +1,7 @@
 import type { PagesFunction } from '@cloudflare/workers-types'
 import { publishedPostIds } from '../../shared/published-posts'
 
-type Env = Cloudflare.Env
+type Env = Cloudflare.Env | Cloudflare.ProductionEnv
 const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'" }
 function json(data: unknown, status = 200) { return new Response(JSON.stringify(data), { status, headers }) }
 function permittedHost(host: string) { return host === 'riz.kim' || host === 'fahma.pages.dev' || host.endsWith('.fahma.pages.dev') || host === 'localhost' || host === '127.0.0.1' }
@@ -74,7 +74,15 @@ const postComment: PagesFunction<Env> = async context => {
       if (!target) return json({ error: 'The reply target was not found.' }, 400)
       parent = target.id
     }
-    await env.COMMENTS_DB.prepare("INSERT INTO comments (id,post,parent_id,name,body,status,created_at) VALUES (?,?,?,?,?,'pending',?)").bind(crypto.randomUUID(),body.post,parent,name,text,now).run()
+    const commentId=crypto.randomUUID()
+    await env.COMMENTS_DB.batch([
+      env.COMMENTS_DB.prepare("INSERT INTO comments (id,post,parent_id,name,body,status,created_at) VALUES (?,?,?,?,?,'pending',?)").bind(commentId,body.post,parent,name,text,now),
+      env.COMMENTS_DB.prepare('INSERT INTO comment_notifications(comment_id,created_at,next_attempt_at) VALUES(?,?,?)').bind(commentId,now,now)
+    ])
+    // The comment is already durable. Email delivery must never delay or invalidate its success response.
+    if(url.hostname==='riz.kim'&&'COMMENT_NOTIFICATIONS' in env&&env.COMMENT_NOTIFICATIONS){
+      context.waitUntil(env.COMMENT_NOTIFICATIONS.fetch('https://notifications.internal/dispatch',{method:'POST'}).then(response=>{if(!response.ok)console.error(JSON.stringify({event:'comment_notification_queued_for_retry'}))}).catch(()=>{console.error(JSON.stringify({event:'comment_notification_queued_for_retry'}))}))
+    }
     context.waitUntil(env.COMMENTS_DB.batch([env.COMMENTS_DB.prepare('DELETE FROM comment_used_tokens WHERE expires_at < ?').bind(now),env.COMMENTS_DB.prepare('DELETE FROM comment_rate_limits WHERE expires_at < ?').bind(now)]))
     return json({ success: true, status: 'pending', message: 'Thanks! Your comment will appear after it has been reviewed.' }, 202)
   } catch { console.error(JSON.stringify({ event: 'comments_submit_failed' })); return json({ error: 'Your comment could not be saved. Please try again.' }, 503) }

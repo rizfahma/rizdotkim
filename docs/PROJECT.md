@@ -46,7 +46,7 @@ Without JavaScript, the archive lists every published entry and articles remain 
 - `site.ts`: saved entries, copy-link actions, feedback, outside-click and Escape handling for the native menu.
 - `reading.ts`: clipboard feedback and requestAnimationFrame-throttled reading progress.
 - `commands.ts`: native dialog, Cmd/Ctrl+K keyboard shortcut, lazily fetched published search index, common navigation/copy/random actions.
-- `public/artwork/celestial-spindle.svg`: build-time dithered celestial relic, layered behind the full-width home hero. `mobius.svg` remains a small mark on other pages. Neither uses a runtime drawing engine or animation loop.
+- `public/artwork/mountain-guardian.webp` and `forest-guardian.webp`: monochrome dithered mythic illustrations behind page-opening text. These local static assets use no drawing runtime. See ARTWORK.md for prompts, export details, and payload sizes.
 - `comments.ts`: lazy independent comment retrieval, safe DOM rendering, replies, form validation, and on-demand Turnstile.
 - `analytics.ts`: preserves both existing analytics integrations, loads them after the main page’s load event plus an idle delay, and honors Do Not Track.
 
@@ -74,3 +74,5 @@ Database schemas and a dedicated Turnstile widget have been provisioned, and bot
 `src/pages/admin/` and `src/scripts/admin.ts` provide the mobile moderation interface. `functions/admin/[[path]].ts` protects the HTML, while `functions/api/admin/[[path]].ts` handles session checks, private pagination, moderation, and trusted author replies. Shared `server/admin-auth.ts` verifies Cloudflare Access signatures and the owner allowlist. Admin aliases and the API remain denied on noncanonical public hosts.
 
 `functions/api/loves.ts` and `src/scripts/loves.ts` implement signed anonymous browser reactions using existing D1, an aggregate edge cache, and one lazy count fetch. `0002_loves_and_moderation.sql` adds counts/votes, trusted author marks, and owner action history. Public reading remains static. See COMMENTS.md for operating instructions and EMDASH-ASSESSMENT.md for the separate CMS decision.
+
+`workers/comment-notifications` is the private email sender for pending comments. It uses a Pages service binding, the existing production D1 outbox, a restricted sender, and an owner-recipient secret. It is separate from the unused legacy chat relay.

@@ -9,7 +9,7 @@
     "dev": "astro dev",
     "dev:network": "astro dev --host",
     "start": "astro dev",
-    "build": "astro check && tsc -p tsconfig.functions.json --noEmit && astro build && node scripts/check-build.mjs",
+    "build": "astro check && tsc -p tsconfig.functions.json --noEmit && tsc -p workers/comment-notifications/tsconfig.json --noEmit && astro build && node scripts/check-build.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "preview:network": "astro preview --host",
@@ -20,7 +20,8 @@
     "comments:migrate": "wrangler d1 migrations apply COMMENTS_DB --remote --env production",
     "comments:moderate": "node scripts/moderate-comments.mjs",
     "admin:local-setup": "node scripts/create-local-admin.mjs",
-    "test:integration": "node tests/admin-reactions.integration.mjs"
+    "test:integration": "node tests/admin-reactions.integration.mjs",
+    "test:notifications": "node tests/comment-notifications.integration.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
@@ -32,6 +33,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.8",
     "@cloudflare/workers-types": "^5.20261128.1",
+    "sharp": "^0.35.6",
     "typescript": "^5.9.3",
     "wrangler": "^4.169.0",
     "yaml": "^2.9.1"

@@ -11,7 +11,15 @@ export const onRequest:PagesFunction<Cloudflare.Env>=async context=>{
  if(!identity)return json({error:'Please sign in with an authorized account.'},403)
  if(!env.COMMENTS_DB)return json({error:'Comment storage is unavailable.'},503)
  const path=url.pathname.replace(/\/$/,'')
- if(request.method==='GET'&&path==='/api/admin/session')return json({email:identity.email,expiresAt:identity.expiresAt,csrf:identity.csrf})
+ if(request.method==='GET'&&path==='/api/admin/session'){
+  const notification=await env.COMMENTS_DB.prepare('SELECT COUNT(*) AS queued,COALESCE(SUM(attempts>0),0) AS retrying FROM comment_notifications WHERE delivered_at IS NULL').first<{queued:number;retrying:number}>()
+  return json({email:identity.email,expiresAt:identity.expiresAt,csrf:identity.csrf,emailNotifications:Boolean(env.COMMENT_NOTIFICATIONS),notification})
+ }
+ if(path==='/api/admin/notifications/test'&&request.method==='POST'){
+  if(request.headers.get('Origin')!==url.origin||!await safeEqual(request.headers.get('X-CSRF-Token')||'',identity.csrf))return json({error:'Refresh your session before sending a test.'},403)
+  if(!env.COMMENT_NOTIFICATIONS)return json({error:'Email alerts are not enabled in this environment.'},503)
+  try{const result=await env.COMMENT_NOTIFICATIONS.fetch('https://notifications.internal/test',{method:'POST'});return result.ok?json({success:true}):json({error:result.status===429?'Wait one minute before sending another test.':'The test email could not be sent. Try again later.'},result.status===429?429:503)}catch{return json({error:'The email service is unavailable. Try again later.'},503)}
+ }
  if(path!=='/api/admin/comments')return json({error:'Not found.'},404)
  try{
   if(request.method==='GET'){

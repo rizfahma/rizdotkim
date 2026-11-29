@@ -197,3 +197,12 @@ The new admin is an actual populated moderation work surface. Status filters, re
 The navbar is the only new backdrop-blur surface. Buttons use self-colored edges, a small inset lip, and tonal interaction without moving, scaling, animated underlines, or resting exterior shadows. Date/time marks and hearts reuse the local SVG sprite. Count states have textual accessible names and pressed state; color is not their only indicator. A reader who disables JavaScript still receives the writing and normal navigation. Unavailable admin controls begin disabled and a noscript explanation is visible.
 
 The latest mobile browser pass and screenshots supplement the earlier full design review. Automatic Axe scans are diagnostics, not a certification. Final release evidence and any authenticated-production limitation are recorded in PERFORMANCE.md.
+
+
+## Dark controls and mythic prints
+
+The entire law was reviewed again for the latest request. Dark default buttons explicitly replace the earlier light glass-control default. The navigation retains one restrained backdrop filter. Controls now share charcoal fill, a lighter tonal hover, stable geometry, consistent icon slots, and equal side padding. Prior article-action zero-padding and icon-hiding exceptions no longer win the cascade. Selected and disabled states remain distinct, and focus outlines remain visible. Responsive header controls preserve their intended visibility.
+
+Both earlier artworks are replaced. The home dragon and secondary forest guardian form one monochrome engraved world, with real anatomy, branching natural forms, and dithered texture inside transparent static files. They remain decorative background layers, below live content. No invented product UI, gradient blob, ring halo, icon tile, entrance reveal, moving button, floating card, decorative chip, or new display font was introduced. Original writing is unchanged.
+
+The requested white reading surface, existing JetBrains headings, quiet prose, compact mobile hero action, and dark controls take priority over conflicting default preferences. The page has a specific signature without requiring an animation engine or a full-page texture over text. New admin email controls are functional, authenticated, and honest about provider acceptance versus inbox receipt.

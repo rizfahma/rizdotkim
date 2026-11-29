@@ -50,6 +50,14 @@ Public issuer/audience values belong in Wrangler configuration. Store `ADMIN_EMA
 
 The existing `npm run comments:moderate -- list|approve|reject|reply` helper remains available to a developer signed into Cloudflare. Browser administration is the normal owner workflow. Rejections remain soft status changes. The helper accepts `--local` or `--preview` for isolated environments.
 
+## Email alerts
+
+New pending guest comments trigger an email alert to the owner-selected address. The sender is `comments@notify.riz.kim`. The message links to the protected admin page; approve or reply there rather than replying to the email.
+
+The admin shows whether alerts are configured and how many deliveries are waiting. **Send test email** sends one fixed test message to the configured owner, limited to once per minute. A successful UI confirmation means Cloudflare accepted it; check inbox/spam to verify final placement.
+
+Comment storage and its notification outbox commit together. Sending occurs after the successful reader response; failures retry through a private Worker and fifteen-minute scheduled fallback. No preview or local guest submission sends to the real owner. A sixty-per-hour send budget defers bursts. Already-moderated records are skipped. See the [notification Worker guide](../workers/comment-notifications/README.md) for operations and delivery guarantees.
+
 ## Loves
 
 `/api/loves` stores browser reactions in the same D1 database. Composite uniqueness prevents duplicate votes per browser/post; database triggers maintain the count atomically. A signed HttpOnly cookie remembers the browser, and D1 stores only its hash. This is an anonymous reaction, not proof of a unique human.

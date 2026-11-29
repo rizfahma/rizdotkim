@@ -12,7 +12,7 @@ The original Pages headers mixed invalid assignment syntax with cache directives
 
 - Astro 7.4.13 renders all reading and archive content as HTML. Filtering uses title, summary, year, and topics without serializing article bodies or hydrating Solid/Fuse.
 - The user-selected JetBrains Mono headings use a real 800-weight local Latin subset. Sentient article fonts are local, unmodified official files, with the Fontshare license retained. The regular prose face is preloaded only on article/legal detail pages. Text remains available if fonts fail.
-- The latest home artwork is a large background celestial relic: one static SVG at 21,461 bytes gzip. Secondary pages retain the 6,690-byte gzip Möbius mark. No drawing engine, animation framework, filter, or runtime render loop is needed.
+- The current artwork uses transparent monochrome dithered WebP files: a 39,450-byte mountain guardian on home and a 22,588-byte forest guardian on secondary pages. No drawing engine, animation framework, filter, or runtime render loop is needed. Earlier SVG measurements below are historical.
 - Native Cmd/Ctrl+K search fetches its published-entry index only when opened: about 5.3 KB gzip. It has ordinary links, keyboard navigation, failure/empty states, and a normal search-page fallback.
 - Article text-size/font preferences were removed as requested. The mobile hero has a compact action gap. Navigation is fixed; previous, next, random, copy, saved entries, and guest replies are functional.
 - Analytics loads asynchronously after the main load event and idle delay, honoring Do Not Track. Comment reads wait until their section approaches; Turnstile waits until form interaction. Article embeds use native lazy loading.
@@ -103,3 +103,14 @@ Fresh Chromium context, disabled browser cache, 390 × 844 viewport, 4× CPU, 15
 | Coffee article | 1,028 ms | 1,028 ms | 0.0169 | 1,382 ms |
 
 These are single-run browser lab samples from this connection, not field percentiles or a guarantee on every mobile network. The static document path avoids a rendering cold start; network and external content can still vary. Root npm audit reported zero known vulnerabilities. The separate, unused legacy chat relay remains outside the deployed blog and has its own older dependency findings.
+
+
+## Dark controls, mythic artwork, and notifications
+
+The requested dark default controls share one token set for fill, hover, radius, insets, icon slots, selected states, and focus. Layered legacy styles no longer override the new control system. Measured hero insets are 17 px on both sides, icon/text gap 10 px, and icon-center offset 0 px. Article/admin small controls use equal 13 px insets. Real pointer hover changes charcoal to a lighter neutral without geometry movement. Header visibility and post-row wrapping were checked down to 320 px.
+
+Two original built-in image-generation outputs replace the old artwork. Final transparent, palette-reduced, lossless files are 39,450 and 22,588 bytes. Only one is referenced per reading page. Technical export is reproducible with scripts/prepare-artwork.mjs; the browser receives no renderer, extra dependency, or per-frame script. Foreground copy remains separate from the image clipping layer.
+
+The API suite now passes 45 checks, including atomic guest-comment/outbox storage. Nine additional checks exercise the delivery helper against isolated real local D1 and a fake email transport: concurrent leases, retry/backoff and recovery, moderated-comment skipping, plain-text guest content, a fixed recipient/subject, and the durable hourly send budget. These local tests send no actual email. Public UI review passed 29 assertions and four automatic Axe scans; updated local admin passed eight assertions and an additional Axe scan. Build and type checks include the new private notification Worker.
+
+Notifications use the existing D1 database and a private Worker with no public route, workers.dev URL, or preview URL. A service binding dispatches after the comment response; a fifteen-minute schedule retries failures. Static readers invoke neither the notification Worker nor its database. The sender subdomain's SPF and DMARC records were independently resolved after onboarding. Root dependency audit remains separate from the unused legacy chat relay.

@@ -1,0 +1,11 @@
+# Comment email notifications
+
+A private Worker sends new pending-comment alerts to the owner address stored in `NOTIFY_TO`. It has no public route, workers.dev URL, preview URL, arbitrary recipient input, or public send endpoint. Its email binding permits only `comments@notify.riz.kim` as sender. The subdomain is onboarded on Cloudflare Email Sending with SPF, DKIM, and DMARC. The owner's destination is verified in Cloudflare; sends to verified destinations are free under the current [Email Service pricing](https://developers.cloudflare.com/email-service/platform/pricing/).
+
+The guest API saves the comment and an outbox row in one D1 transaction. After success, a Pages service binding requests dispatch through `waitUntil`, so email cannot delay or undo a submitted comment. A fifteen-minute Cron Trigger retries due records after failures. Leases prevent two overlapping dispatchers from sending the same row concurrently; failures use exponential backoff. Comments moderated before dispatch are skipped, and a sixty-per-hour budget prevents inbox flooding without dropping queued records.
+
+A crash after provider acceptance but before the D1 acknowledgment can cause a duplicate on retry. This is at-least-once notification delivery, not an exactly-once or inbox-placement guarantee. Comment storage remains authoritative. The admin reports waiting deliveries and offers **Send test email**, limited to once per minute and protected by the same owner authentication, origin, and CSRF checks as moderation.
+
+Local development and preview do not send to the real owner. The isolated integration suite injects a fake email transport against real local D1 and tests concurrency, retry, literal guest content, skipping, and the send budget. Never enable a remote email binding in local test configuration.
+
+Deploy after applying migration 0003 to the production D1 database. Use Wrangler's secret store for `NOTIFY_TO`; never put it in source or CLI arguments. Deploy this Worker before the Pages release that binds `COMMENT_NOTIFICATIONS` to it. `npm run build` type-checks this Worker along with the application. `npm run test:notifications` exercises its durable-delivery behavior without sending real email.
