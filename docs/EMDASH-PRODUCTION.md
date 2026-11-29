@@ -10,7 +10,7 @@ Only `rixfahma@gmail.com` and `rizqifahma@gmail.com` may enter either owner inte
 
 ## Writing from a phone
 
-Open the writer, choose Blog posts, then create a Blog post. Enter Title, Summary and Post. Save draft, then use Publish and confirm Publish now when ready. Save alone leaves a draft private. Refresh to verify persistence. The settings control contains the slug and scheduling options. Keep an existing post's slug unchanged: comments and loves use its public slug as their key.
+Open the writer, choose Blog posts, then create a Blog post. Enter Title, Summary and Post. Save draft, then use Publish and confirm Publish now when ready. Save alone leaves a draft private. Refresh to verify persistence. The settings control contains the slug and scheduling options. Individual article slugs can now be changed safely: publish the rename to create a permanent redirect, while comments, loves and bookmarks retain stable identities. See [the operating guide](BLOG-OPERATIONS.md).
 
 The CMS Comments link opens the existing moderation interface. Guest comments remain pending until approved. Owner replies appear under the original comment. Alerts retain the private notification Worker and the previously configured recipient; notification delivery is queued after durable comment storage and never blocks the reader's response.
 
@@ -91,7 +91,7 @@ The repository's remaining dependency alerts were isolated to the undeployed leg
 
 The writer is `https://riz.kim/_emdash/admin/`; moderation is `https://riz.kim/admin/`. Bookmark those on your phone. Owner tools are deliberately absent from public menus, and public navigation also filters reserved owner routes if a menu entry is added accidentally. Menus remain editable at `/_emdash/admin/menus`.
 
-Edit homepage text and artwork at `https://riz.kim/_emdash/admin/content/homepage`: open the existing entry, edit its fields or select/upload artwork, then publish changes. No code deployment is needed for those edits. See [the phone editing guide](HOMEPAGE-EDITOR.md). Layout changes still use `src/pages/index.astro` and shared styles, released with `npm run deploy:production`; a GitHub push alone does not release the Worker. New posts should be written in EmDash; retained Markdown files are the migration archive and are not automatically imported on deployment. Keep the homepage slug `home` and preserve existing post slugs because comments and loves use them.
+Edit homepage text and artwork at `https://riz.kim/_emdash/admin/content/homepage`: open the existing entry, edit its fields or select/upload artwork, then publish changes. No code deployment is needed for those edits. See [the phone editing guide](HOMEPAGE-EDITOR.md). Layout changes still use `src/pages/index.astro` and shared styles, released with `npm run deploy:production`; a GitHub push alone does not release the Worker. New posts should be written in EmDash; retained Markdown files are the migration archive and are not automatically imported on deployment. Keep the homepage slug `home`. Published post URL changes use native permanent redirects and stable engagement identities.
 
 ## Editable homepage release, 29 November 2026
 

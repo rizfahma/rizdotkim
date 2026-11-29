@@ -32,3 +32,7 @@ html[data-mode=light] .riz-page-section button .text-kumo-subtle,html[data-mode=
  [data-riz-writing-editor] [data-emdash-editor-actions] span[class*="editor-bar"]{position:static;width:auto;height:auto;overflow:visible;clip:auto;clip-path:none;white-space:normal}
  [data-riz-writing-editor] button[aria-label="Show settings"]::after,[data-riz-writing-editor] button[aria-label="Hide settings"]::after{content:"Settings";font-size:14px}
 }
+
+.riz-owner-guide{padding:20px 22px;background:#fafaf9;border-radius:9px;color:#242424}.riz-owner-guide strong{font-size:17px}.riz-owner-guide p{max-width:65ch;margin:8px 0 12px;line-height:1.65;font-size:15px;color:#555550}.riz-owner-guide>div{display:flex;gap:12px 24px;flex-wrap:wrap}.riz-owner-guide a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:650;text-decoration:underline;text-underline-offset:4px}.riz-owner-guide a:focus-visible{outline:2px solid #444;outline-offset:4px}
+
+.riz-seo-notice{font-size:14px;line-height:1.65;color:#52524f;margin:0 0 16px}

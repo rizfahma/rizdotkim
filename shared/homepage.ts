@@ -16,8 +16,8 @@ export const defaultHomepage = {
 export const homepageCollection = {
  slug:'homepage',label:'Homepage',labelSingular:'Homepage',
  description:'Edit the existing homepage, save a draft, then publish when ready. The layout and latest posts stay automatic.',
- urlPattern:'/',commentsEnabled:false,hasSeo:false,
- supports:['drafts','revisions','preview'],sortOrder:1,
+ urlPattern:'/',commentsEnabled:false,hasSeo:true,
+ supports:['drafts','revisions','preview','seo'],sortOrder:1,
  admin:{quickCreate:false,listColumns:['title']},
  fields:[
   {slug:'title',label:'Hero title',type:'string',required:true,validation:{minLength:1,maxLength:60},options:{helpText:'Keep this short so the title has room to breathe.'}},

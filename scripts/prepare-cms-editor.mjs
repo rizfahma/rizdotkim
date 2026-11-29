@@ -17,6 +17,12 @@ if(source.includes(start))for(const[from,to]of [
  ['"data-emdash-editor-bar": "",','"data-emdash-editor-bar": "",\n\t\t\t"data-riz-writing-editor": ["homepage", "posts"].includes(collection) ? "" : void 0,'],
 ])original=original.replace(to,from)
 const edits=[
+ ['const urlPatternValid = !urlPattern || urlPattern.includes("{slug}") && !urlPatternSharesSegment;','const urlPatternValid = urlPattern === collection?.urlPattern || !urlPattern || urlPattern.includes("{slug}") && !urlPatternSharesSegment;'],
+ ['value: urlPattern,\n\t\t\t\t\t\t\t\t\t\t\tonChange: (e) => setUrlPattern(e.target.value),','value: urlPattern,\n\t\t\t\t\t\t\t\t\t\t\treadOnly: !isNew && ["homepage","pages","posts","projects","legal","experience","site_settings"].includes(collection?.slug),\n\t\t\t\t\t\t\t\t\t\t\tdescription: !isNew ? "Theme route pattern. Change individual entry URLs in their Slug field; changing route patterns also requires code changes." : void 0,\n\t\t\t\t\t\t\t\t\t\t\tonChange: (e) => setUrlPattern(e.target.value),'],
+ ['urlPattern && !urlPattern.includes("{slug}") && /* @__PURE__ */ jsx("p", {','urlPattern !== collection?.urlPattern && urlPattern && !urlPattern.includes("{slug}") && /* @__PURE__ */ jsx("p", {'],
+ ['/* @__PURE__ */ jsx(SeoImageField, {\n\t\t\t\tseo,','React$1.createElement("p", {className:"riz-seo-notice"}, "SEO settings on a live entry save directly. They are separate from the body draft and its revisions."),\n\t\t\t/* @__PURE__ */ jsx(SeoImageField, {\n\t\t\t\tseo,'],
+ ['/* @__PURE__ */ jsx(CoreUpdateBanner, {}),','rizOwnerGuide(),\n\t\t\t/* @__PURE__ */ jsx(CoreUpdateBanner, {}),'],
+ ['"data-settings-field": "slug",\n\t\tvalue: slug,','"data-settings-field": "slug",\n\t\treadOnly: rizFixedPermalink(collection,item?.slug),\n\t\tdescription: rizPermalinkHelp(collection,slug,item?.slug),\n\t\tvalue: slug,'],
  ['(fieldsLoading ? [] : Object.entries(fields)).map(([name, field]) => {','rizRenderPageEditorFields(collection, item, fieldsLoading ? {} : fields, formData, ([name, field]) => {'],
  ['value: formData[name],','value: pageEditorValue(collection, name, formData[name]),'],
  ['isDocumentTitle: name === documentTitleField,','isDocumentTitle: !["pages", "homepage", "experience", "site_settings"].includes(collection) && name === documentTitleField,'],
@@ -37,6 +43,16 @@ if(hash!=='65c22d484ac49b8a57918aff26c02bb6380922810e2e5c137153dc1ed2d9566c')thr
 let prepared=original
 for(const[from,to]of edits){if(prepared.split(from).length!==2)throw Error('Editor adapter anchor is missing or ambiguous: '+from.slice(0,90));prepared=prepared.replace(from,to)}
 prepared+='\n'+start+'\n'+pageEditorGroups.toString()+'\n'+pageEditorValue.toString()+'\n'+String.raw`
+function rizFixedPermalink(collection,slug){return ['homepage','site_settings','experience'].includes(collection)||(collection==='pages'&&['about','work','projects','blog','search','saved','404'].includes(slug))}
+function rizPermalinkHelp(collection,slug,original){
+ const fixed=rizFixedPermalink(collection,original)
+ const path=collection==='homepage'||collection==='site_settings'?'/':collection==='experience'?'/work/':collection==='pages'?'/'+slug+'/':'/'+(collection==='posts'?'blog':collection)+'/'+slug+'/'
+ return path+(fixed?' · Fixed theme address. Edit its content here.':' · A published URL change creates a permanent redirect when you publish. Use a short, descriptive slug.')
+}
+function rizOwnerGuide(){
+ const h=React$1.createElement
+ return h('section',{className:'riz-owner-guide','aria-label':'Blog operating guide'},h('strong',null,'Your blog, from your phone.'),h('p',null,'Writing, publishing, URLs, images, comments and SEO in one private guide. SEO settings on live entries save directly, separately from body drafts.'),h('div',null,h('a',{href:'/admin/guide/'},'Open operating guide'),h('a',{href:'/admin/guide/?audit=1#seo-audit'},'Check published SEO')))
+}
 function rizRenderPageEditorFields(collection,item,fields,values,render){
  const groups=pageEditorGroups(collection,item,fields,values)
  if(!groups)return Object.entries(fields).map(render)

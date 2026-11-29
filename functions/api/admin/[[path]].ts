@@ -2,6 +2,7 @@ import type { PagesFunction } from '@cloudflare/workers-types'
 import { authorizeAdmin } from '../../../server/admin-auth'
 import { boundedJson, json, safeEqual } from '../../../server/http'
 import { isPublishedPost } from '../../../shared/published-posts'
+import {postIdentity} from '../../../shared/post-identity'
 const statuses=['pending','approved','rejected'] as const
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
 interface CommentRow {seq:number;id:string;post:string;parent_id:string|null;name:string;body:string;status:typeof statuses[number];created_at:number;moderated_at:number|null;is_author:number;email:string|null;newsletter_opt_in:number;newsletter_consented_at:number|null;email_notice_version:string|null;parent_name?:string|null;parent_body?:string|null}
@@ -29,7 +30,7 @@ export const onRequest:PagesFunction<Cloudflare.Env>=async context=>{
     env.COMMENTS_DB.prepare('SELECT c.*, p.name AS parent_name, p.body AS parent_body FROM comments c LEFT JOIN comments p ON p.id=c.parent_id WHERE c.status=? AND c.seq>? ORDER BY c.seq ASC LIMIT 41').bind(status,after).all<CommentRow>(),
     env.COMMENTS_DB.prepare('SELECT status, COUNT(*) AS count FROM comments GROUP BY status').all<{status:string;count:number}>()
    ])
-   const rows=page.results.slice(0,40);return json({comments:rows,counts:Object.fromEntries(statuses.map(s=>[s,totals.results.find(v=>v.status===s)?.count||0])),nextCursor:page.results.length>40?rows.at(-1)?.seq:null})
+   const posts=await env.DB.prepare("SELECT id,slug,title FROM ec_posts WHERE status='published' AND deleted_at IS NULL").all<{id:string;slug:string;title:string}>();const identities=new Map(posts.results.map(p=>[postIdentity(p.id),p]));const rows=page.results.slice(0,40).map(row=>({...row,post_slug:identities.get(row.post)?.slug||row.post,post_title:identities.get(row.post)?.title||row.post.replaceAll('-',' ')}));return json({comments:rows,counts:Object.fromEntries(statuses.map(s=>[s,totals.results.find(v=>v.status===s)?.count||0])),nextCursor:page.results.length>40?rows.at(-1)?.seq:null})
   }
   if(request.method!=='POST')return json({error:'Method not allowed.'},405,{Allow:'GET, POST'})
   if(request.headers.get('Origin')!==url.origin||!await safeEqual(request.headers.get('X-CSRF-Token')||'',identity.csrf))return json({error:'Your session changed. Refresh the page and try again.'},403)

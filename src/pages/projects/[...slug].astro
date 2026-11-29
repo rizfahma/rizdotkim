@@ -6,4 +6,4 @@ import {project} from '@lib/site-content'
 const entry=await project(Astro.params.slug||'',Astro.cache)
 if(!entry)return Astro.rewrite('/404')
 ---
-<PageLayout title={entry.data.title} description={entry.data.summary} artwork={entry.data.artwork} showArtwork={entry.data.show_artwork===undefined?undefined:entry.data.show_artwork!==false&&entry.data.show_artwork!==0}><div class="reading-width article-page"><ArticleTopLayout entry={entry}/><ArticleBottomLayout entry={entry}/></div></PageLayout>
+<PageLayout seo={entry.data.seo} title={entry.data.title} description={entry.data.summary} artwork={entry.data.artwork} showArtwork={entry.data.show_artwork===undefined?undefined:entry.data.show_artwork!==false&&entry.data.show_artwork!==0}><div class="reading-width article-page"><ArticleTopLayout entry={entry}/><ArticleBottomLayout entry={entry}/></div></PageLayout>

@@ -1,3 +1,4 @@
+import type {SeoData} from './seo'
 import {getEmDashEntry} from 'emdash'
 import {homepageArtwork} from './artwork'
 import type {AstroGlobal} from 'astro'
@@ -17,7 +18,7 @@ export async function homepage(cache:AstroGlobal['cache']) {
   title:text('title'),bio_lead:text('bio_lead'),bio_followup:text('bio_followup'),introduction:text('introduction'),
   browse_label:text('browse_label'),latest_label:text('latest_label'),since_label:text('since_label'),
   recent_heading:text('recent_heading'),all_entries_label:text('all_entries_label'),explore_label:text('explore_label'),
-  meta_description:text('meta_description'),show_artwork:typeof data.show_artwork==='boolean'?data.show_artwork:data.show_artwork===0?false:defaultHomepage.show_artwork,
+  meta_description:text('meta_description'),show_artwork:typeof data.show_artwork==='boolean'?data.show_artwork:data.show_artwork===0?false:defaultHomepage.show_artwork,seo:data.seo as SeoData|undefined,
   artwork,
  }
 }

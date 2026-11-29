@@ -1,5 +1,5 @@
 import type { PagesFunction } from '@cloudflare/workers-types'
-import { isPublishedPost } from '../../shared/published-posts'
+import { resolvePublishedPost } from '../../shared/post-identity'
 
 type Env = Cloudflare.Env
 const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'" }
@@ -11,8 +11,9 @@ async function digest(value: string) { return Array.from(new Uint8Array(await cr
 
 const getComments: PagesFunction<Env> = async context => {
   const url = new URL(context.request.url)
-  const post = url.searchParams.get('post') || ''
-  if (!await isPublishedPost(post, context.env)) return json({ error: 'This post was not found.' }, 404)
+  const resolved=await resolvePublishedPost(url.searchParams.get('post')||'',context.env)
+  if (!resolved) return json({ error: 'This post was not found.' }, 404)
+  const post=resolved.key
   if (!ready(context.env)) return json({ enabled: false, error: 'Comments are being set up. Please check back soon.' }, 503)
   const cursor = Number(url.searchParams.get('after') || 0)
   if (!Number.isSafeInteger(cursor) || cursor < 0) return json({ error: 'Invalid comment page.' }, 400)
@@ -45,7 +46,9 @@ const postComment: PagesFunction<Env> = async context => {
     const bytes = new Uint8Array(length); let offset = 0; for (const chunk of chunks) { bytes.set(chunk,offset); offset += chunk.length }
     let body: Record<string,unknown>
     try { const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes)); if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error(); body = parsed as Record<string,unknown> } catch { return json({ error: 'This comment could not be read.' }, 400) }
-    if (typeof body.post !== 'string' || !await isPublishedPost(body.post, context.env)) return json({ error: 'This post was not found.' }, 404)
+    const resolved=typeof body.post==='string'?await resolvePublishedPost(body.post,context.env):null
+    if (!resolved) return json({ error: 'This post was not found.' }, 404)
+    body.post=resolved.key
     if (typeof body.name !== 'string' || typeof body.text !== 'string') return json({ error: 'Please enter your name and comment.' }, 400)
     const name = clean(body.name); const text = clean(body.text)
     if (!name || name.length > 80 || /[\r\n]/.test(name) || !text || text.length > 2000) return json({ error: 'Use a name up to 80 characters and a comment up to 2,000 characters.' }, 400)

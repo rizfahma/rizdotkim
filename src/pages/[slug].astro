@@ -7,4 +7,4 @@ const slug=Astro.params.slug||''
 const page=await sitePage(slug,Astro.cache)
 if(!page.exists)return Astro.rewrite('/404')
 ---
-<PageLayout title={page.title} description={page.description} artwork={page.artwork} showArtwork={page.showArtwork}><div class="reading-width article-page"><header class="page-heading"><h1>{page.heading}</h1><p>{page.introduction}</p></header><PageExtras page={page}/></div></PageLayout>
+<PageLayout seo={page.seo} title={page.title} description={page.description} artwork={page.artwork} showArtwork={page.showArtwork}><div class="reading-width article-page"><header class="page-heading"><h1>{page.heading}</h1><p>{page.introduction}</p></header><PageExtras page={page}/></div></PageLayout>

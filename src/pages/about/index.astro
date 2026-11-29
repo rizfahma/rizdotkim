@@ -7,7 +7,7 @@ const [page,work]=await Promise.all([sitePage('about',Astro.cache),experience(As
 const date=(value:unknown)=>new Date(String(value)).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'})
 if(!page.exists)return Astro.rewrite('/404')
 ---
-<PageLayout title={page.title} description={page.description} artwork={page.artwork} showArtwork={page.showArtwork}>
+<PageLayout seo={page.seo} title={page.title} description={page.description} artwork={page.artwork} showArtwork={page.showArtwork}>
  <div class="about-page page-width"><header class="page-heading"><h1>{page.heading}</h1><p>{page.introduction}</p></header><section class="about-intro"><img src="/favicon.svg" width="58" height="58" alt=""/>{plain(page.data,'profile_name')&&<h2>{plain(page.data,'profile_name')}</h2>}{plain(page.data,'profile_handle')&&<p class="profile-handle">{plain(page.data,'profile_handle')}</p>}<RichContent value={page.content}/><PageExtras page={page} body={false}/></section>
  <section class="work-section" aria-labelledby="work-heading"><h2 id="work-heading">{plain(page.data,'section_heading')||'Work'}</h2>{work.map(entry=><section class="work-entry"><p class="work-date">{date(entry.date_start)} – {plain(entry,'date_end')}</p><h3>{plain(entry,'title')}</h3><p class="work-role">{plain(entry,'role')}</p><div class="prose"><RichContent value={blocks(entry)}/></div></section>)}</section></div>
 </PageLayout>

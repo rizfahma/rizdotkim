@@ -1,0 +1,31 @@
+---
+import '@styles/global.css'
+import '@styles/guide.css'
+import {marked,Renderer} from 'marked'
+import source from '../../../../docs/BLOG-OPERATIONS.md?raw'
+import {contentList} from '@lib/site-content'
+import {seoRows} from '@lib/seo-store'
+import {seoIssues} from '@lib/seo'
+const renderer=new Renderer()
+renderer.heading=function({tokens,depth,text}){const id=text.toLowerCase().replace(/[^a-z0-9\s-]/g,'').trim().replace(/\s+/g,'-');return `<h${depth} id="${id}">${this.parser.parseInline(tokens)}</h${depth}>`}
+renderer.table=function(token){const label=token.header.map(c=>c.text).join(' / ').replace(/[^a-zA-Z0-9 /-]/g,'');return '<div class="guide-table" tabindex="0" role="region" aria-label="Reference: '+label+'">'+Renderer.prototype.table.call(this,token)+'</div>'}
+const html=marked.parse(source,{renderer,async:false})
+const checked=Astro.url.searchParams.get('audit')==='1'
+let audit:{title:string;url:string;edit:string;issues:string[]}[]=[]
+let failed=false
+if(checked){try{
+ const collections=['homepage','pages','posts','projects','legal']
+ const [lists,seo]=await Promise.all([Promise.all(collections.map(c=>contentList(c,Astro.cache))),seoRows()])
+ lists.forEach((entries,i)=>entries.forEach(e=>{
+  const collection=collections[i],data=e.data as Record<string,unknown>,id=String(data.id)
+  const url=collection==='homepage'?'/':collection==='pages'?'/'+e.id+'/':'/'+(collection==='posts'?'blog':collection)+'/'+e.id+'/'
+  const issues=seoIssues({...data,seo:seo.get(collection+':'+id)})
+  if(collection==='pages'&&['saved','search','404'].includes(e.id))issues.push('Utility page: always excluded from indexing.')
+  audit.push({title:String(data.title||e.id),url,edit:'/_emdash/admin/content/'+collection+'/'+id+'?field=seo',issues})
+ }))
+ audit.sort((a,b)=>b.issues.length-a.issues.length||a.title.localeCompare(b.title))
+}catch{failed=true}}
+Astro.response.headers.set('Cache-Control','private, no-store')
+Astro.response.headers.set('X-Robots-Tag','noindex, nofollow')
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>Blog operating guide | riz.kim</title><link rel="icon" href="/favicon.svg"/></head><body class="guide-body"><a class="skip-link" href="#main">Skip to guide</a><header class="guide-header"><a href="/_emdash/admin/">← Dashboard</a><nav aria-label="Owner tools"><a href="/_emdash/admin/content/posts">Posts</a><a href="/admin/">Comments</a></nav></header><main id="main" class="guide-main" tabindex="-1"><section class="guide-audit" id="seo-audit" aria-labelledby="audit-title"><h2 id="audit-title">Published SEO check</h2><p>Review titles, descriptions, headings and indexing settings. Runs only when you ask; no external crawler or ranking score.</p><a class="button" href="?audit=1#seo-audit">{checked?'Run check again':'Check published SEO'}</a>{checked&&<><p role="status">{failed?'The check could not finish. Try again shortly; no content was changed.':`${audit.length} published entries checked. ${audit.filter(r=>r.issues.length).length} have items to review. No content was changed.`}</p>{!failed&&<ol class="seo-results">{audit.map(row=><li><div><strong>{row.title}</strong><a href={row.url} target="_blank" rel="noopener noreferrer">{row.url} ↗</a></div>{row.issues.length?<ul>{row.issues.map(issue=><li>{issue}</li>)}</ul>:<p>No issues in these checks. Review the content and links yourself too.</p>}<a class="guide-edit" href={row.edit}>Edit SEO</a></li>)}</ol>}</>}</section><article class="guide-copy" set:html={html}/><a class="button" href="#main">↑ Guide top</a></main><footer class="guide-footer">Private owner guide · Production and preview have separate data.</footer></body></html>

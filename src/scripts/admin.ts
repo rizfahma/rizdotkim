@@ -1,4 +1,4 @@
-interface AdminComment {id:string;post:string;name:string;email:string|null;newsletter_opt_in:number;body:string;status:'pending'|'approved'|'rejected';created_at:number;is_author:number;parent_name:string|null;parent_body:string|null}
+interface AdminComment {id:string;post:string;post_slug?:string;post_title?:string;name:string;email:string|null;newsletter_opt_in:number;body:string;status:'pending'|'approved'|'rejected';created_at:number;is_author:number;parent_name:string|null;parent_body:string|null}
 const root=document.querySelector<HTMLElement>('.admin-page')!
 const list=root.querySelector<HTMLOListElement>('[data-admin-comments]')!
 const status=root.querySelector<HTMLElement>('[data-admin-status]')!
@@ -16,7 +16,7 @@ async function moderate(comment:AdminComment,action:string,button:HTMLButtonElem
 function render(comment:AdminComment){
  const item=node('li',undefined,'admin-comment');item.dataset.commentId=comment.id;item.tabIndex=-1
  const header=node('div',undefined,'admin-comment-header');const identity=node('div');identity.append(node('strong',comment.name));if(comment.is_author===1)identity.append(node('span','Author','comment-owner'));const time=node('time',new Intl.DateTimeFormat('en',{dateStyle:'medium',timeStyle:'short'}).format(comment.created_at));time.dateTime=new Date(comment.created_at).toISOString();header.append(identity,time);item.append(header)
- const post=node('a',comment.post.replaceAll('-',' '),'admin-post-link');post.href='/blog/'+comment.post.split('/').map(encodeURIComponent).join('/')+'/#comments';post.target='_blank';post.rel='noopener noreferrer';post.append(icon('external'));item.append(post)
+ const post=node('a',comment.post_title||comment.post.replaceAll('-',' '),'admin-post-link');post.href='/blog/'+(comment.post_slug||comment.post).split('/').map(encodeURIComponent).join('/')+'/#comments';post.target='_blank';post.rel='noopener noreferrer';post.append(icon('external'));item.append(post)
  if(comment.parent_name){const parent=node('blockquote',undefined,'admin-parent');parent.append(node('span','Replying to '+comment.parent_name),node('p',comment.parent_body||''));item.append(parent)}
  if(comment.email){const contact=node('p',undefined,'admin-contact');contact.append(node('span','Private email: '),node('span',comment.email));contact.append(node('small',comment.newsletter_opt_in?'Newsletter opt-in recorded':'No newsletter opt-in'));item.append(contact)}
  item.append(node('p',comment.body,'admin-comment-body'))

@@ -6,4 +6,4 @@ import {formatDate} from '@lib/utils'
 const doc=await contentEntry('legal',Astro.params.slug||'',Astro.cache)
 if(!doc)return Astro.rewrite('/404')
 ---
-<PageLayout title={plain(doc,'title')} description={plain(doc,'title')+' for Rizqi Fahma'} artwork={doc.artwork} showArtwork={visibleArt(doc)}><div class="reading-width article-page"><header class="article-heading"><h1>{plain(doc,'title')}</h1><p>Last updated {formatDate(new Date(String(doc.date)))}</p></header><article class="prose"><RichContent value={blocks(doc)}/></article></div></PageLayout>
+<PageLayout seo={doc.seo as import('@lib/seo').SeoData|undefined} title={plain(doc,'title')} description={plain(doc,'title')+' for Rizqi Fahma'} artwork={doc.artwork} showArtwork={visibleArt(doc)}><div class="reading-width article-page"><header class="article-heading"><h1>{plain(doc,'title')}</h1><p>Last updated {formatDate(new Date(String(doc.date)))}</p></header><article class="prose"><RichContent value={blocks(doc)}/></article></div></PageLayout>

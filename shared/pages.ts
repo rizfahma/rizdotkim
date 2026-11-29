@@ -5,7 +5,7 @@ export const artworkFields=[
 ]
 export const linkField={slug:'links',label:'Links',type:'repeater',validation:{maxItems:20,subFields:[{slug:'label',label:'Label',type:'string',required:true},{slug:'url',label:'Destination',type:'url',required:true},{slug:'new_tab',label:'Open in new tab',type:'boolean'}]}}
 const bodyField={slug:'content',label:'Page content',type:'portableText'}
-const collection=(slug:string,label:string,urlPattern:string,fields:unknown[],extra:Record<string,unknown>={})=>({slug,label,labelSingular:label==='Pages'?'Page':label,urlPattern,commentsEnabled:false,hasSeo:false,supports:['drafts','revisions','preview'],fields,...extra})
+const collection=(slug:string,label:string,urlPattern:string,fields:unknown[],extra:Record<string,unknown>={})=>({slug,label,labelSingular:label==='Pages'?'Page':label,urlPattern,commentsEnabled:false,hasSeo:['pages','projects','legal'].includes(slug),supports:['drafts','revisions','preview'],fields,...extra})
 export const pageCollection=collection('pages','Pages','/{slug}/',[
  text('title','Page title',100,true),text('heading','Visible heading',160,true),
  {slug:'description',label:'Search description',type:'text',validation:{maxLength:300},options:{rows:3}},
