@@ -84,3 +84,22 @@ The final integration run passed 43 checks against actual local Pages Functions 
 Cloudflare Access was activated for only the owner admin UI and API with an eight-hour session and the two exact allowed email addresses. Its stored HttpOnly and SameSite Lax settings were reopened and verified. The application validates the signed JWT again and denies admin access on Pages hostnames. A production login/redirect and an authenticated production session are separate release checks: local signed fixtures cannot prove delivery of a real email code.
 
 The final follow-up reported zero automatic Axe violations on home, blog index, article, and authenticated local admin, with no overflow at 320/390/768/1440 px. Normal admin interactions reported no runtime or CSP errors. A stylesheet-inlining regression discovered during review was fixed by keeping build styles external, with a build assertion for the protected admin shell.
+
+
+## Production verification: admin and loves release
+
+Code commit `8849fdf` was pushed to main and deployed to Cloudflare Pages as `db6c1d17`. The real domain returned the new Blog labels, count API, metadata icons, and glass navigation. Both admin prefixes and the HTML index alias redirected unauthenticated requests to the configured Access application; direct `fahma.pages.dev` admin/API requests returned 403. A cross-origin love write returned 403.
+
+The owner completed real email-code sign-in in Brave. The admin displayed the verified allowed identity, loaded all three empty status views, and retained the session after a browser refresh. No production test comments or moderation decisions were created. Approval, reply, rejection, and restoration mutations were exercised against local D1. One production browser reaction was added, independently observed after refresh, then removed with the count restored.
+
+The public browser run passed 14 assertions, including live command search, the top arrow, a single batched archive count fetch, reaction persistence, responsive article widths, no runtime errors, and all 58 posts without JavaScript. Four updated routes had zero automatic local Axe violations; this does not replace manual accessibility review.
+
+Fresh Chromium context, disabled browser cache, 390 × 844 viewport, 4× CPU, 150 ms RTT, 1.6 Mbit/s download, 750 Kbit/s upload, Do Not Track enabled, observed for eight seconds per route:
+
+| Production route | FCP | LCP | CLS | Load |
+| --- | ---: | ---: | ---: | ---: |
+| Home | 1,236 ms | 1,420 ms | 0.0010 | 1,403 ms |
+| Blog | 948 ms | 948 ms | 0.0033 | 1,538 ms |
+| Coffee article | 1,028 ms | 1,028 ms | 0.0169 | 1,382 ms |
+
+These are single-run browser lab samples from this connection, not field percentiles or a guarantee on every mobile network. The static document path avoids a rendering cold start; network and external content can still vary. Root npm audit reported zero known vulnerabilities. The separate, unused legacy chat relay remains outside the deployed blog and has its own older dependency findings.

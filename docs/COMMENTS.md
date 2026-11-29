@@ -94,3 +94,6 @@ Local integration tests exercised the actual Pages Function and local D1 binding
 The original production and preview databases were checked as empty before their initial release. Only local development storage received test comments. No Telegram message, GitHub comment, or real reader comment was posted during verification.
 
 Cloudflare references: [Pages D1 bindings](https://developers.cloudflare.com/pages/functions/bindings/#d1-databases), [server-side Turnstile verification](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), and [official test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/).
+
+
+The owner-admin release adds 43 isolated API checks and mobile browser moderation tests. Production verification confirmed real owner email-code sign-in, private list/filter loading, and session persistence after refresh. Admin aliases and API paths redirect to Access; the direct Pages hostname denies them. No real reader comment was changed during these checks. The production love persistence test was reversed, restoring its starting count.
