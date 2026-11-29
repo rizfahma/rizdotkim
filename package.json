@@ -21,7 +21,8 @@
     "comments:moderate": "node scripts/moderate-comments.mjs",
     "admin:local-setup": "node scripts/create-local-admin.mjs",
     "test:integration": "node tests/admin-reactions.integration.mjs",
-    "test:notifications": "node tests/comment-notifications.integration.mjs"
+    "test:notifications": "node tests/comment-notifications.integration.mjs",
+    "build:archive": "node scripts/build-archive.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
