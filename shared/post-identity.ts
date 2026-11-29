@@ -1,4 +1,5 @@
-import legacy from './legacy-post-identities.json' with {type:'json'}
+// Pages Git builds use an older bundler; JSON imports are bundled directly.
+import legacy from './legacy-post-identities.json'
 
 // Frozen identities from before editable permalinks. Never regenerate these
 // from renamed URLs: comments, signed loves and existing bookmarks use them.
