@@ -113,3 +113,9 @@ body:has(.comment-form:focus-within) .reader-dock{visibility:hidden;pointer-even
 .newsletter-choice>input{flex:0 0 auto;width:18px;height:18px;margin:3px 0 0;accent-color:#343337}
 .admin-contact{font-size:13px;line-height:1.7;overflow-wrap:anywhere}.admin-contact small{display:block;color:#62626b}
 @media print{.reader-dock{display:none!important}body:has(.reader-dock){padding-bottom:0}}
+
+/* CMS copy may be longer than the original, so keep its full text within the gutters. */
+.personal-hero h1{white-space:normal;overflow-wrap:anywhere}
+.personal-hero .button,.recent-writing .feed-end .button{max-width:100%;white-space:normal;text-align:center;overflow-wrap:anywhere}
+.hero-bio,.hero-note{overflow-wrap:anywhere}
+.recent-heading>*{min-width:0;overflow-wrap:anywhere}

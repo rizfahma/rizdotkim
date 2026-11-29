@@ -1,0 +1,37 @@
+export const HOMEPAGE_ID = '01M8KB7H74YFX50W83CJPNN33W'
+export const defaultHomepage = {
+ title:'Rizqi Fahma.',
+ bio_lead:'I read, I write, I swim.',
+ bio_followup:'But I don’t smoke.',
+ introduction:'I write here about life, books, technology, and the things I’m figuring out. Sometimes in English, sometimes in Indonesian.',
+ browse_label:'Browse the blog',
+ latest_label:'Latest post',
+ since_label:'Writing since',
+ recent_heading:'Recent writing',
+ all_entries_label:'All entries',
+ explore_label:'Explore all {count} entries',
+ meta_description:'Rizqi Fahma’s personal blog. Writing about life, books, technology, and everything in between.',
+ show_artwork:true,
+}
+export const homepageCollection = {
+ slug:'homepage',label:'Homepage',labelSingular:'Homepage',
+ description:'Edit the existing homepage, save a draft, then publish when ready. The layout and latest posts stay automatic.',
+ urlPattern:'/',commentsEnabled:false,hasSeo:false,
+ supports:['drafts','revisions','preview'],sortOrder:1,
+ admin:{quickCreate:false,listColumns:['title']},
+ fields:[
+  {slug:'title',label:'Hero title',type:'string',required:true,validation:{minLength:1,maxLength:60},options:{helpText:'Keep this short so the title has room to breathe.'}},
+  {slug:'bio_lead',label:'Bio, first line',type:'string',required:true,validation:{maxLength:120}},
+  {slug:'bio_followup',label:'Bio, second line',type:'string',validation:{maxLength:120}},
+  {slug:'introduction',label:'Introduction',type:'text',required:true,validation:{maxLength:500},options:{rows:4}},
+  {slug:'artwork',label:'Hero artwork',type:'image',validation:{allowedMimeTypes:['image/webp','image/png','image/jpeg','image/avif']},options:{helpText:'Choose or upload an image. Transparent or white-background artwork fits best. Leave empty to keep the original flowers.'}},
+  {slug:'show_artwork',label:'Show hero artwork',type:'boolean',defaultValue:true},
+  {slug:'browse_label',label:'Browse button',type:'string',required:true,validation:{maxLength:50}},
+  {slug:'latest_label',label:'Latest post label',type:'string',required:true,validation:{maxLength:50}},
+  {slug:'since_label',label:'Writing since label',type:'string',required:true,validation:{maxLength:50}},
+  {slug:'recent_heading',label:'Recent posts heading',type:'string',required:true,validation:{maxLength:80}},
+  {slug:'all_entries_label',label:'All entries link',type:'string',required:true,validation:{maxLength:50}},
+  {slug:'explore_label',label:'Explore button',type:'string',required:true,validation:{maxLength:80},options:{helpText:'Use {count} to include the current number of published posts.'}},
+  {slug:'meta_description',label:'Search description',type:'text',required:true,validation:{maxLength:200},options:{rows:3}},
+ ],
+}

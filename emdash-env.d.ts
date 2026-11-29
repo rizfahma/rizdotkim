@@ -5,6 +5,31 @@
 
 import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock } from "emdash";
 
+export interface Homepage {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  bio_lead: string;
+  bio_followup?: string;
+  introduction: string;
+  artwork?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  show_artwork?: boolean;
+  browse_label: string;
+  latest_label: string;
+  since_label: string;
+  recent_heading: string;
+  all_entries_label: string;
+  explore_label: string;
+  meta_description: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 export interface Post {
   id: string;
   slug: string | null;
@@ -24,6 +49,7 @@ export interface Post {
 
 declare module "emdash" {
   interface EmDashCollections {
+    homepage: Homepage;
     posts: Post;
   }
 }

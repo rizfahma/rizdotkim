@@ -71,5 +71,8 @@
       "binding": "COMMENT_NOTIFICATIONS",
       "service": "rizdotkim-comment-notifications"
     }
-  ]
+  ],
+  "images": {
+    "binding": "IMAGES"
+  }
 }

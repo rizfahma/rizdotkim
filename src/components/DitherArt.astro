@@ -1,5 +1,12 @@
 ---
-interface Props { hero?: boolean }
-const { hero = false } = Astro.props
+import {Image} from 'astro:assets'
+import type {ImageValue} from 'emdash'
+interface Props { hero?: boolean; artwork?: ImageValue }
+const { hero = false,artwork } = Astro.props
+const scale=Math.min(1,800/(artwork?.width||800),800/(artwork?.height||800))
+const width=Math.max(1,Math.round((artwork?.width||800)*scale))
+const height=Math.max(1,Math.round((artwork?.height||800)*scale))
+const source=artwork?.provider==='local'?new URL('/_emdash/api/media/file/'+artwork.meta?.storageKey,Astro.url.origin).href:undefined
+const linked=artwork?.provider==='external'?artwork.src:undefined
 ---
-<figure class:list={["dither-art", { "hero-art":hero }]} aria-hidden="true"><img src={hero ? "/artwork/epic-flowers.webp" : "/artwork/forest-guardian.webp"} width="480" height="480" alt="" loading={hero ? "eager" : "lazy"} decoding="async" /></figure>
+<figure class:list={["dither-art", { "hero-art":hero }]} aria-hidden="true">{hero&&source?<Image src={source} width={width} height={height} alt="" quality={75} format="webp" widths={[320,480,800].filter(w=>w<=width)} sizes="(max-width: 600px) 460px, 800px" loading="eager" fetchpriority="low" decoding="async" />:hero&&linked?<img src={linked} width={width} height={height} alt="" loading="eager" fetchpriority="low" decoding="async" referrerpolicy="no-referrer" />:<img src={hero ? "/artwork/epic-flowers.webp" : "/artwork/forest-guardian.webp"} width="480" height="480" alt="" loading={hero ? "eager" : "lazy"} decoding="async" />}</figure>
