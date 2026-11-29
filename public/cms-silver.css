@@ -10,7 +10,7 @@ html[data-mode=light] button[data-kumo-component=Button]>span[aria-hidden=true].
 #field-summary{height:96px;min-height:96px;resize:vertical}
 /* Important Kumo utility colors live in a layer; this earlier layer keeps contrast. */
 @layer properties{html[data-mode=light] button[data-kumo-component=Button]{color:#242326!important}}
-/* Focused Pages editor. These rules are served only inside the private CMS. */
+/* Focused editor. These rules are served only inside the private CMS. */
 .riz-page-section{min-width:0;margin-block:0 28px;color:var(--color-kumo-default);overflow:visible}
 .riz-page-section-title{font:650 17px/1.45 system-ui,sans-serif;letter-spacing:0;margin:0 0 18px}
 summary.riz-page-section-title{cursor:pointer;min-height:48px;padding-block:12px;margin:0;overflow-wrap:anywhere}
@@ -24,3 +24,11 @@ html[data-mode] button.riz-link-toggle{display:flex;align-items:center;gap:10px;
 .riz-page-section [id=field-title]{font-size:16px}
 html[data-mode=light] .riz-page-section button .text-kumo-subtle,html[data-mode=light] .riz-page-section button.text-kumo-subtle{color:#48474c}
 @media(max-width:600px){.riz-page-section input:not([type=checkbox]),.riz-page-section button[aria-label^="Remove item"]{min-height:44px}.riz-page-section{margin-bottom:24px}}
+/* Keep native publishing actions reachable and named on a phone. */
+@media(max-width:600px){
+ [data-riz-writing-editor] [data-emdash-editor-actions]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-mode] [data-riz-writing-editor] [data-emdash-editor-actions] button,[data-riz-writing-editor] [data-emdash-editor-actions] a{min-height:48px;height:auto;padding:8px 10px;white-space:normal;gap:8px}
+ [data-riz-writing-editor] [data-riz-unpublish]{order:0}
+ [data-riz-writing-editor] [data-emdash-editor-actions] span[class*="editor-bar"]{position:static;width:auto;height:auto;overflow:visible;clip:auto;clip-path:none;white-space:normal}
+ [data-riz-writing-editor] button[aria-label="Show settings"]::after,[data-riz-writing-editor] button[aria-label="Hide settings"]::after{content:"Settings";font-size:14px}
+}

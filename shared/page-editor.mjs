@@ -1,5 +1,30 @@
 // Presentation only. The native editor still owns the full record and save payload.
+export function pageEditorValue(collection,name,value){
+ // Older entries inherit visible artwork when the optional flag is unset.
+ // Match the public renderer without adding a value to the native save payload.
+ return ['homepage','posts'].includes(collection)&&name==='show_artwork'&&value==null?true:value
+}
+
 export function pageEditorGroups(collection,item,fields,values={}){
+ if(collection==='homepage'||collection==='posts'){
+  const home=collection==='homepage'
+  const labels=home?{title:'Hero title',bio_lead:'Bio, first line',bio_followup:'Bio, second line',introduction:'Introduction',artwork:'Image',show_artwork:'Show hero artwork'}:{title:'Post title',content:'Writing',summary:'Short summary',date:'Post date',tags:'Topics',artwork:'Image',show_artwork:'Show background artwork'}
+  const artwork={id:'artwork',label:'Artwork',disclosure:true,note:values.show_artwork===false||values.show_artwork===0?'Hidden':values.artwork?'Custom image':home?'Original flowers':'Shared image',help:home?'Choose or upload an image. Leave it empty to keep the original flowers.':'Choose or upload a background image. Leave it empty to use the shared artwork.',names:['artwork','show_artwork']}
+  const groups=home?[
+   {id:'content',label:'Homepage text',names:['title','bio_lead','bio_followup','introduction']},artwork,
+   {id:'labels',label:'Buttons and labels',disclosure:true,help:'The latest post and entry counts update automatically. Use {count} in the Explore button label.',names:['browse_label','latest_label','since_label','recent_heading','all_entries_label','explore_label']},
+   {id:'settings',label:'Search description',disclosure:true,names:['meta_description']},
+  ]:[
+   {id:'content',label:'Write your post',names:['title','content']},
+   {id:'details',label:'Post details',disclosure:true,help:'Optional summary, date and topics.',names:['summary','date','tags']},artwork,
+  ]
+  // Future schema additions remain reachable. Required fields on a new entry
+  // stay in the main form so browser validation never targets a closed section.
+  const known=new Set(groups.flatMap(group=>group.names))
+  groups[0].names.push(...Object.keys(fields).filter(name=>!known.has(name)))
+  if(!item?.id)for(const group of groups.slice(1))group.names=group.names.filter(name=>{if(!fields[name]?.required)return true;groups[0].names.push(name);return false})
+  return groups.map(group=>({...group,fields:group.names.filter(name=>fields[name]).map(name=>[name,{...fields[name],label:labels[name]||fields[name].label}])})).filter(group=>group.fields.length)
+ }
  if(collection!=='pages')return null
  const slug=item?.slug||'',isNew=!item?.id
  const specific=['profile_name','profile_handle','section_heading','empty_heading','empty_text','action_label','action_url','count_label']

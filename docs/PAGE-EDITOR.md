@@ -10,7 +10,7 @@ Open [the production dashboard](https://riz.kim/_emdash/admin/) and sign in with
 | Projects | Project title, summary, body, topics, date, website/source links and background artwork. Three original template projects remain private drafts. |
 | Legal pages | Existing privacy/terms text, links in the body, update date and background artwork. |
 | Site settings | Site name, footer name/text/link, shared background artwork and its master visibility switch. Open the existing entry. |
-| Blog posts | Existing posts, body links and per-post background artwork controls. Keep existing post slugs unchanged. |
+| Blog posts | Title and writing first, with Post details and Artwork sections. See POST-EDITOR.md. Keep existing post slugs unchanged. |
 | Menus | Header, More, footer and legal navigation links, labels, order and new-tab behavior. |
 
 Pages shows only the fields used by the entry you open. About starts with **About you**: your name, handle, introduction, About text and Work section heading. Other pages start with their heading, introduction and additional text. Saved also shows its empty-list message and button; the not-found entry shows its return button. Work history itself is in **Work experience**, also linked from About.
@@ -35,6 +35,8 @@ The five new collections are defined in `shared/pages.ts`; source-preserving mig
 
 Run `node tests/pages.integration.mjs` only against the initialized disposable localhost CMS on port 4333. It checks draft privacy, publication, executable-link rejection, anonymous optimized artwork, visibility, shared footer updates, work appearing in both pages, project links and sitemap, and escaped text. Mutated fixtures are restored in a finally block, with explicit nulls for cleared optional media/links because native updates merge omitted properties.
 
-The focused editor is a private presentation adapter, not a new content schema or save API. `shared/page-editor.mjs` chooses each page's displayed fields. The native editor retains the full record, draft state, validation, revision handling and publishing payload, including values not displayed for that template. Other collections retain their existing forms. Native link repeaters gain compact rows and keyboard-operable edit buttons.
+The focused editor is a private presentation adapter, not a new content schema or save API. `shared/page-editor.mjs` chooses the displayed field groups for Pages, Homepage and Blog posts. The native editor retains the full record, draft state, validation, revision handling and publishing payload, including values not displayed for that template. Other collections retain their existing forms. Native link repeaters gain compact rows and keyboard-operable edit buttons. Homepage and Blog posts use the native pinned action bar on mobile, with labeled controls; the publish/save handlers and confirmations are unchanged.
 
 `scripts/prepare-cms-editor.mjs` applies the adapter during install, development and builds. EmDash 1.6.0 has no per-entry field-layout hook, so this deliberately pins the adapter to that admin version and verifies the pristine source hash before patching. A changed SDK fails the build with a review instruction rather than silently applying an incompatible patch. Review and retest this adapter when upgrading EmDash. `node tests/page-editor-layout.test.mjs` checks template selection and new-page requirements. No reader asset, database migration, access policy or service is added by the editor adapter.
+
+`node tests/writing-editor-layout.test.mjs` covers Homepage/Blog field grouping, complete field access, required new-entry fields and the display-only inherited artwork default. That default never populates the native record or save payload unless the owner uses the switch.

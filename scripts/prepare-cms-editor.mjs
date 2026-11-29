@@ -2,15 +2,21 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import {createRequire} from 'node:module'
 import {createHash} from 'node:crypto'
-import {pageEditorGroups} from '../shared/page-editor.mjs'
+import {pageEditorGroups,pageEditorValue} from '../shared/page-editor.mjs'
 const require=createRequire(import.meta.url),dist=path.dirname(require.resolve('@emdash-cms/admin'))
 const pkg=JSON.parse(await fs.readFile(path.join(dist,'../package.json'),'utf8'))
 if(pkg.version!=='1.6.0')throw Error('Review the focused editor adapter before upgrading @emdash-cms/admin '+pkg.version)
 const file=path.join(dist,'App-6p4snG9E.js'),start='/* riz.kim focused editor: start */',end='/* riz.kim focused editor: end */'
 let source=await fs.readFile(file,'utf8'),original=source.replace(new RegExp('\\n'+start.replaceAll(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[\\s\\S]*?'+end.replaceAll(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\n?'),'')
+// Reverse the previous release's title condition as well as the current one.
+if(source.includes(start))original=original.replace('isDocumentTitle: collection !== "pages" && name === documentTitleField,','isDocumentTitle: name === documentTitleField,')
 const edits=[
  ['(fieldsLoading ? [] : Object.entries(fields)).map(([name, field]) => {','rizRenderPageEditorFields(collection, item, fieldsLoading ? {} : fields, formData, ([name, field]) => {'],
- ['isDocumentTitle: name === documentTitleField,','isDocumentTitle: collection !== "pages" && name === documentTitleField,'],
+ ['value: formData[name],','value: pageEditorValue(collection, name, formData[name]),'],
+ ['isDocumentTitle: name === documentTitleField,','isDocumentTitle: !["pages", "homepage"].includes(collection) && name === documentTitleField,'],
+ ['const pinEditorBar = !isBelowLg || isViewing;','const pinEditorBar = !isBelowLg || isViewing || ["homepage", "posts"].includes(collection);'],
+ ['"data-emdash-editor-bar": "",','"data-emdash-editor-bar": "",\n\t\t\t"data-riz-writing-editor": ["homepage", "posts"].includes(collection) ? "" : void 0,'],
+ ['icon: /* @__PURE__ */ jsx(GlobeSimpleX, {}),\n\t\t\tclassName: compact ? cn(compactBarButtonClassName, "max-sm:-order-1") : void 0,','icon: /* @__PURE__ */ jsx(GlobeSimpleX, {}),\n\t\t\t"data-riz-unpublish": "",\n\t\t\tclassName: compact ? cn(compactBarButtonClassName, "max-sm:-order-1") : void 0,'],
  ['onDocumentTitleExit: portableTextEditor ? focusDocumentBody : void 0,','onDocumentTitleExit: collection !== "pages" && portableTextEditor ? focusDocumentBody : void 0,'],
  ['onArrowUpAtStart: isDocumentBody && hasDocumentTitle ? focusDocumentTitle : void 0,','onArrowUpAtStart: collection !== "pages" && isDocumentBody && hasDocumentTitle ? focusDocumentTitle : void 0,'],
  ['const [collapsedItems, setCollapsedItems] = React$1.useState(/* @__PURE__ */ new Set());','const [collapsedItems, setCollapsedItems] = React$1.useState(() => id === "field-links" ? new Set(items.map(item => item._key)) : new Set());'],
@@ -24,7 +30,7 @@ const hash=createHash('sha256').update(original).digest('hex')
 if(hash!=='65c22d484ac49b8a57918aff26c02bb6380922810e2e5c137153dc1ed2d9566c')throw Error('EmDash editor source changed; review the focused editor adapter before building.')
 let prepared=original
 for(const[from,to]of edits){if(prepared.split(from).length!==2)throw Error('Editor adapter anchor is missing or ambiguous: '+from.slice(0,90));prepared=prepared.replace(from,to)}
-prepared+='\n'+start+'\n'+pageEditorGroups.toString()+'\n'+String.raw`
+prepared+='\n'+start+'\n'+pageEditorGroups.toString()+'\n'+pageEditorValue.toString()+'\n'+String.raw`
 function rizRenderPageEditorFields(collection,item,fields,values,render){
  const groups=pageEditorGroups(collection,item,fields,values)
  if(!groups)return Object.entries(fields).map(render)
@@ -42,4 +48,4 @@ function rizLinkRowToggle(prefix,collapsed,toggle,label){
  return prefix==='field-links'?h('button',{type:'button',className:'riz-link-toggle',onClick:toggle,'aria-expanded':!collapsed,'aria-label':(collapsed?'Edit ':'Close ')+label},icon,text):h(React$1.Fragment,null,icon,text)
 }
 `+'\n'+end+'\n'
-if(prepared!==source){await fs.writeFile(file,prepared);await fs.rm('node_modules/.vite',{recursive:true,force:true});console.log('Prepared the version-checked, Pages-only EmDash editor.')}
+if(prepared!==source){await fs.writeFile(file,prepared);await fs.rm('node_modules/.vite',{recursive:true,force:true});console.log('Prepared the version-checked, focused EmDash editor.')}
