@@ -1,0 +1,11 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "rizdotkim-public-archive",
+  "main": "index.mjs",
+  "compatibility_date": "2026-11-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "services": [{"binding":"SITE","service":"rizdotkim"}],
+  "observability": {"enabled":true,"head_sampling_rate":0.1}
+}

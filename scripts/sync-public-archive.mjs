@@ -6,8 +6,8 @@ import {load} from 'cheerio'
 import {init,parse} from 'es-module-lexer'
 import {fileURLToPath} from 'node:url'
 const arg=(name,fallback)=>{const i=process.argv.indexOf(name);return i<0?fallback:process.argv[i+1]}
-const source=new URL(arg('--source','https://riz.kim'))
-if(!['https://riz.kim','http://127.0.0.1:4333','http://127.0.0.1:4334'].includes(source.origin))throw Error('Use the production site or the disposable local test server.')
+const source=new URL(arg('--source','https://rizdotkim-public-archive.rix888.workers.dev'))
+if(!['https://rizdotkim-public-archive.rix888.workers.dev','https://riz.kim','http://127.0.0.1:4333','http://127.0.0.1:4334'].includes(source.origin))throw Error('Use the production site or the disposable local test server.')
 const destination=path.resolve(arg('--output','output/public-archive')),temporary=destination+'.building'
 const limit=20*1024*1024,totalLimit=200*1024*1024,seen=new Map(),files=new Map(),optionalFailures=[]
 let bytes=0
@@ -19,7 +19,7 @@ async function fetchPublic(input,{allow404=false,redirects=0}={}){
  const url=new URL(input,source);if(url.username||url.password||!['https:','http:'].includes(url.protocol))throw Error('Unsafe archive URL')
  for(let attempt=0;attempt<3;attempt++)try{
   const response=await fetch(url,{headers:{DNT:'1',Accept:'*/*'},redirect:'manual',signal:AbortSignal.timeout(30000)})
-  if(response.status>=300&&response.status<400){const next=new URL(response.headers.get('location'),url);if(!sameSite(next)||redirects>=8)throw Error('Unexpected redirect or loop');return fetchPublic(next,{allow404,redirects:redirects+1})}
+  if(response.status>=300&&response.status<400){const next=new URL(response.headers.get('location'),url);if(!sameSite(next)||redirects>=8)throw Error('Unexpected redirect or loop');return fetchPublic(new URL(next.pathname+next.search,source),{allow404,redirects:redirects+1})}
   if(!response.ok&&!(allow404&&response.status===404))throw Error('Public fetch failed: '+response.status+' '+url.pathname)
   if(Number(response.headers.get('content-length')||0)>limit)throw Error('Asset exceeds archive size budget')
   const parts=[];let length=0;for await(const part of response.body){length+=part.length;if(length>limit)throw Error('Asset exceeds archive size budget');parts.push(part)}
@@ -130,7 +130,7 @@ export async function sync(){
  const contentHash=hash([...files].sort(([a],[b])=>a.localeCompare(b)).map(([name,body])=>name+':'+hash(body)).join('\n'))
  let previous;try{previous=JSON.parse(await fs.readFile(path.join(destination,'_archive/manifest.json'),'utf8'))}catch{}
  if(previous?.contentHash===contentHash){console.log('Public archive is already current. No files or deployment changed.');return{changed:false,...previous}}
- const manifest={format:1,source:source.origin,contentHash,syncedAt:new Date().toISOString(),posts:snapshot.collections.posts.length,pages:snapshot.routes.length,files:files.size+1,bytes,comments:Object.values(conversations).reduce((n,c)=>n+c.length,0),externalMediaFailures:optionalFailures.length}
+ const manifest={format:1,source:snapshot.site,contentHash,syncedAt:new Date().toISOString(),posts:snapshot.collections.posts.length,pages:snapshot.routes.length,files:files.size+1,bytes,comments:Object.values(conversations).reduce((n,c)=>n+c.length,0),externalMediaFailures:optionalFailures.length}
  files.set('_archive/manifest.json',Buffer.from(JSON.stringify(manifest,null,2)+'\n'))
  await fs.rm(temporary,{recursive:true,force:true});await fs.mkdir(temporary,{recursive:true})
  for(const[name,body]of files){const file=path.resolve(temporary,name);if(!file.startsWith(temporary+path.sep))throw Error('Unsafe archive output');await fs.mkdir(path.dirname(file),{recursive:true});await fs.writeFile(file,body)}
