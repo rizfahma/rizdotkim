@@ -1,1 +1,2 @@
-export async function isPublishedPost(post:string,env:{DB:D1Database}){return Boolean(await env.DB.prepare("SELECT id FROM ec_posts WHERE slug=? AND status='published' AND deleted_at IS NULL").bind(post).first())}
+import {resolvePublishedPost} from './post-identity'
+export async function isPublishedPost(post:string,env:{DB:D1Database}){return Boolean(await resolvePublishedPost(post,env))}
