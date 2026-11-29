@@ -12,6 +12,11 @@
       "database_name": "rizdotkim-comments-preview",
       "database_id": "9ecc5571-70c1-41ce-8265-76bfebfe9103",
       "migrations_dir": "migrations"
+    },
+    {
+      "binding": "DB",
+      "database_name": "rizdotkim-cms",
+      "database_id": "06bf0574-8080-4eab-b794-cf61329757be"
     }
   ],
   "vars": {
@@ -27,6 +32,11 @@
           "database_name": "rizdotkim-comments",
           "database_id": "6225bca2-fbeb-4b40-b02a-8bb400225d2a",
           "migrations_dir": "migrations"
+        },
+        {
+          "binding": "DB",
+          "database_name": "rizdotkim-cms",
+          "database_id": "06bf0574-8080-4eab-b794-cf61329757be"
         }
       ],
       "vars": {
