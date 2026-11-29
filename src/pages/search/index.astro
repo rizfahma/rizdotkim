@@ -7,4 +7,4 @@ const posts = await publishedPosts()
 const projects = (await getCollection("projects")).filter(entry => !entry.data.draft)
 const entries = [...posts, ...projects].sort((a,b) => b.data.date.getTime() - a.data.date.getTime())
 ---
-<PageLayout title="Search" description="Search the journal by words, topics, or year."><div class="archive-page page-width"><header class="page-heading"><h1>Search</h1><p>Find a post by title, topic, or a few words you remember.</p></header><Archive entries={entries} search /></div></PageLayout>
+<PageLayout title="Search" description="Search the blog by words, topics, or year."><div class="archive-page page-width"><header class="page-heading"><h1>Search</h1><p>Find a post by title, topic, or a few words you remember.</p></header><Archive entries={entries} search /></div></PageLayout>

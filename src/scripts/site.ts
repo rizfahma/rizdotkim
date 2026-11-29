@@ -1,3 +1,4 @@
+import "./loves"
 const toast = document.querySelector<HTMLElement>("[data-toast]")
 let toastTimeout: ReturnType<typeof setTimeout>
 function announce(message: string) { if (!toast) return; toast.textContent = message; toast.hidden = false; clearTimeout(toastTimeout); toastTimeout = setTimeout(() => { toast.hidden = true }, 2800) }
@@ -29,3 +30,5 @@ document.addEventListener("click", async event => {
   document.querySelectorAll<HTMLDetailsElement>(".more-menu[open]").forEach(menu => { if (!menu.contains(target)) menu.open = false })
 })
 document.addEventListener("keydown", event => { if (event.key === "Escape") document.querySelectorAll<HTMLDetailsElement>(".more-menu[open]").forEach(menu => { menu.open = false; menu.querySelector<HTMLElement>("summary")?.focus() }) })
+
+export {}

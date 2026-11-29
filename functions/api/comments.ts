@@ -1,7 +1,7 @@
 import type { PagesFunction } from '@cloudflare/workers-types'
 import { publishedPostIds } from '../../shared/published-posts'
 
-type Env = CloudflareEnv
+type Env = Cloudflare.Env
 const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'" }
 function json(data: unknown, status = 200) { return new Response(JSON.stringify(data), { status, headers }) }
 function permittedHost(host: string) { return host === 'riz.kim' || host === 'fahma.pages.dev' || host.endsWith('.fahma.pages.dev') || host === 'localhost' || host === '127.0.0.1' }
@@ -17,9 +17,9 @@ const getComments: PagesFunction<Env> = async context => {
   const cursor = Number(url.searchParams.get('after') || 0)
   if (!Number.isSafeInteger(cursor) || cursor < 0) return json({ error: 'Invalid comment page.' }, 400)
   try {
-    type Row = { seq:number; id:string; name:string; body:string; created_at:number; parent_id:string|null; reply_to:string|null }
+    type Row = { seq:number; id:string; name:string; body:string; created_at:number; parent_id:string|null; reply_to:string|null;is_author:number }
     const [page, total] = await Promise.all([
-      context.env.COMMENTS_DB.prepare("SELECT c.seq, c.id, c.name, c.body, c.created_at, c.parent_id, p.name AS reply_to FROM comments c LEFT JOIN comments p ON p.id = c.parent_id AND p.status = 'approved' WHERE c.post = ? AND c.status = 'approved' AND c.seq > ? ORDER BY c.seq ASC LIMIT 41").bind(post,cursor).all<Row>(),
+      context.env.COMMENTS_DB.prepare("SELECT c.seq, c.id, c.name, c.body, c.created_at, c.parent_id, c.is_author, p.name AS reply_to FROM comments c LEFT JOIN comments p ON p.id = c.parent_id AND p.status = 'approved' WHERE c.post = ? AND c.status = 'approved' AND c.seq > ? ORDER BY c.seq ASC LIMIT 41").bind(post,cursor).all<Row>(),
       context.env.COMMENTS_DB.prepare("SELECT COUNT(*) AS total FROM comments WHERE post = ? AND status = 'approved'").bind(post).first<{total:number}>(),
     ])
     const rows = page.results

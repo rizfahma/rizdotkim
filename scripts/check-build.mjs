@@ -15,10 +15,13 @@ for (const file of files) {
   const pathname = file === 'index.html' ? '/' : '/' + file.replace(/index\.html$/, '')
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${file} needs one primary heading`)
   assert(!html.includes('<astro-island'), `${file} unexpectedly hydrates a framework`)
+  if (file === 'admin/index.html') {
+    assert(!/<style\b|\sstyle=|<script(?![^>]*\bsrc=)/i.test(html), 'Admin assets must remain external to satisfy its strict CSP')
+  }
   for (const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
     const raw = match[1].replaceAll('&amp;', '&')
     const url = new URL(raw, 'https://riz.kim' + pathname)
-    if (url.origin !== 'https://riz.kim' || raw.startsWith('#')) continue
+    if (url.origin !== 'https://riz.kim' || raw.startsWith('#') || url.pathname.startsWith('/cdn-cgi/')) continue
     const target = join(output, decodeURIComponent(url.pathname))
     let exists = false
     for (const candidate of [target, target.replace(/\/$/, '') + '.html', join(target, 'index.html')]) {

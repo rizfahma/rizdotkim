@@ -20,3 +20,5 @@ window.addEventListener("load", () => {
     else startAnalytics()
   }, 4000)
 }, { once: true })
+
+export {}

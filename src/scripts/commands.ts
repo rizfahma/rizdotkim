@@ -9,10 +9,10 @@ let failed = false
 const normalize = (text:string) => text.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 const commands = [
  {title:'Home',description:'Back to the beginning',url:'/',icon:'home'},
- {title:'Journal',description:'Browse all entries',url:'/blog/',icon:'journal'},
+ {title:'Blog',description:'Browse all entries',url:'/blog/',icon:'journal'},
  {title:'Saved entries',description:'Your reading list on this device',url:'/saved/',icon:'bookmark'},
  {title:'About',description:'A little about me',url:'/about/',icon:'user'},
- {title:'Surprise me',description:'Open a random journal entry',action:'random',icon:'shuffle'},
+ {title:'Surprise me',description:'Open a random blog post',action:'random',icon:'shuffle'},
  {title:'Copy this page',description:'Copy a clean link',action:'copy',icon:'share'},
  {title:'Back to top',description:'Return to the start of this page',action:'top',icon:'arrow-up'},
  {title:'RSS feed',description:'Follow along in your reader',url:'/rss.xml',icon:'rss'},
@@ -31,8 +31,8 @@ function render() {
   el.append(icon(mark));const copy=document.createElement('span');const strong=document.createElement('strong');strong.textContent=title;const small=document.createElement('small');small.textContent=description;copy.append(strong,small);el.append(copy,icon('arrow-right'));results.append(el)
  }
  if(matches.length){group('Go somewhere');for(const item of matches)row(item.title,item.description,item.icon,'url' in item?item.url:undefined,'action' in item?item.action:undefined)}
- if(posts.length){group(query?'Journal entries':'Recent writing');for(const item of posts)row(item.title,item.description,'journal',item.url)}
- if(failed||!matches.length&&!posts.length){const p=document.createElement('p');p.className='command-message';p.setAttribute('role','status');p.textContent=failed?'Search is unavailable right now. The full journal is still available.':entries?'No matches. Try another word or topic.':'Loading the journal…';results.append(p);if(failed)row('Browse the journal','All entries, always readable','journal','/blog/')}
+ if(posts.length){group(query?'Blog posts':'Recent writing');for(const item of posts)row(item.title,item.description,'journal',item.url)}
+ if(failed||!matches.length&&!posts.length){const p=document.createElement('p');p.className='command-message';p.setAttribute('role','status');p.textContent=failed?'Search is unavailable right now. The full blog is still available.':entries?'No matches. Try another word or topic.':'Loading the blog…';results.append(p);if(failed)row('Browse the blog','All entries, always readable','journal','/blog/')}
 }
 async function load() {
  if(entries||loading)return loading
@@ -65,3 +65,5 @@ dialog.addEventListener('click',async event=>{
 const isMac=/Mac|iPhone|iPad/.test((navigator as Navigator & {userAgentData?:{platform:string}}).userAgentData?.platform || navigator.userAgent);document.querySelectorAll('[data-command-key]').forEach(el=>{el.textContent=isMac?'⌘ K':'Ctrl K'})
 
 document.documentElement.classList.add("commands-ready")
+
+export {}

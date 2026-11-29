@@ -9,4 +9,4 @@ import { SITE } from "@consts"
 interface Props { title: string; description: string; home?: boolean }
 const { title, description, home = false } = Astro.props
 ---
-<!doctype html><html lang="en"><head><BaseHead title={`${title} | ${SITE.TITLE}`} description={description} /></head><body class:list={[{ "home-page":home }]}><a class="skip-link" href="#main">Skip to content</a><Header /><main id="main" tabindex="-1"><slot />{!home && <DitherArt />}</main><Footer /><CommandMenu /><div class="toast" role="status" aria-live="polite" hidden data-toast></div><script src="../scripts/site.ts"></script></body></html>
+<!doctype html><html lang="en"><head><BaseHead title={`${title} | ${SITE.TITLE}`} description={description} /></head><body id="top" class:list={[{ "home-page":home }]}><a class="skip-link" href="#main">Skip to content</a><Header /><main id="main" tabindex="-1"><slot />{!home && <DitherArt />}</main><Footer /><CommandMenu /><div class="toast" role="status" aria-live="polite" hidden data-toast></div><script src="../scripts/site.ts"></script></body></html>

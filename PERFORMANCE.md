@@ -16,7 +16,7 @@ The original Pages headers mixed invalid assignment syntax with cache directives
 - Native Cmd/Ctrl+K search fetches its published-entry index only when opened: about 5.3 KB gzip. It has ordinary links, keyboard navigation, failure/empty states, and a normal search-page fallback.
 - Article text-size/font preferences were removed as requested. The mobile hero has a compact action gap. Navigation is fixed; previous, next, random, copy, saved entries, and guest replies are functional.
 - Analytics loads asynchronously after the main load event and idle delay, honoring Do Not Track. Comment reads wait until their section approaches; Turnstile waits until form interaction. Article embeds use native lazy loading.
-- Only /api/comments invokes the Pages Function. D1 and Turnstile do not participate in static reading requests. Preview and production use separate databases.
+- Only comment/love APIs and protected admin paths invoke Pages Functions. D1 and Turnstile do not participate in static reading requests. Preview and production use separate databases.
 - Hashed Astro assets receive immutable caching. Stable public fonts/assets revalidate. Security headers, canonical routes, UTC date handling, RSS, and actual 404 routing are corrected.
 
 ## Build payloads
@@ -71,3 +71,16 @@ The Cloudflare project is fahma. A dedicated Turnstile widget, two D1 schemas, a
 A credential exposed in the older relay README was removed from the current source. Git history and the old service are not altered by that removal; its owner must rotate the exposed bot credential.
 
 References: [Cloudflare Pages headers](https://developers.cloudflare.com/pages/configuration/headers/), [Turnstile server verification](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), and [LCP measurement guidance](https://web.dev/articles/optimize-lcp).
+
+
+## Owner admin and loves follow-up
+
+The additional moderation code, JWT verifier, and jose dependency run only in protected Pages Functions. The admin stylesheet is separate from the public reader stylesheet. Normal articles remain prebuilt HTML; no authentication, database, or CMS render is added to their document request. The public love client sends one lazy batched count read and does not poll or make one request per post. Anonymous counts are internally edge-cached for 60 seconds; personal selections are never shared-cached. D1 uniqueness and triggers keep writes atomic, with same-origin checks, a signed HttpOnly cookie, and a durable hourly write limit.
+
+The requested glass treatment uses one 10 px backdrop blur on the fixed navbar. Buttons have a light surface gloss with no per-button backdrop filter or animation engine. Reduced transparency provides a solid fallback. Metadata icons and the top arrow reuse the existing local SVG sprite.
+
+The final integration run passed 43 checks against actual local Pages Functions and an isolated D1 database. These cover signed identity, expiry/allowlist/audience rejection, email-header spoofing, CSRF, concurrent/stale moderation, literal reply text, owner marks, reply idempotency, reversible rejection, reaction privacy and persistence, atomic counts, signed-cookie tampering, and durable rate limits. Local browser tests also exercised mobile approval/reply/restore, refresh persistence, the working top arrow, and all four updated routes at 320/390/768/1440 px. The new build generates 70 HTML pages and verifies 5,353 internal links/assets.
+
+Cloudflare Access was activated for only the owner admin UI and API with an eight-hour session and the two exact allowed email addresses. Its stored HttpOnly and SameSite Lax settings were reopened and verified. The application validates the signed JWT again and denies admin access on Pages hostnames. A production login/redirect and an authenticated production session are separate release checks: local signed fixtures cannot prove delivery of a real email code.
+
+The final follow-up reported zero automatic Axe violations on home, blog index, article, and authenticated local admin, with no overflow at 320/390/768/1440 px. Normal admin interactions reported no runtime or CSP errors. A stylesheet-inlining regression discovered during review was fixed by keeping build styles external, with a build assertion for the protected admin shell.

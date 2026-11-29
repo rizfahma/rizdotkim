@@ -7,7 +7,7 @@ export default defineConfig({
   site: "https://riz.kim",
   output: "static",
   compressHTML: true,
-  integrations: [sitemap()],
+  integrations: [sitemap({filter:page => !new URL(page).pathname.startsWith("/admin")})],
   markdown: { processor: satteri({ mdastPlugins: [lazyEmbeds], features: { smartPunctuation: true } }) },
-  build: { format: "directory" },
+  build: { format: "directory", inlineStylesheets: "never" },
 })

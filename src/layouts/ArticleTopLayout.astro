@@ -1,9 +1,10 @@
 ---
+import Icon from "@components/Icon.astro"
 import type { CollectionEntry } from "astro:content"
 import { formatDate, readingTime } from "@lib/utils"
 interface Props { entry: CollectionEntry<"blog"> | CollectionEntry<"projects"> }
 const { entry } = Astro.props
 ---
-<header class="article-heading"><a class="back-link" href={`/${entry.collection}/`}>{entry.collection === "blog" ? "The journal" : "All projects"}</a><div class="article-meta"><time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time><span>{readingTime(entry.body ?? "")}</span></div><h1>{entry.data.title}</h1><p class="article-summary">{entry.data.summary}</p>
+<header class="article-heading"><a class="back-link" href={`/${entry.collection}/`}>{entry.collection === "blog" ? "The blog" : "All projects"}</a><div class="article-meta"><time datetime={entry.data.date.toISOString()}><Icon name="calendar" />{formatDate(entry.data.date)}</time><span><Icon name="clock" />{readingTime(entry.body ?? "")}</span></div><h1>{entry.data.title}</h1><p class="article-summary">{entry.data.summary}</p>
 {entry.collection === "projects" && <div class="project-links">{entry.data.demoUrl && <a href={entry.data.demoUrl} target="_blank" rel="noopener noreferrer">Visit project ↗</a>}{entry.data.repoUrl && <a href={entry.data.repoUrl} target="_blank" rel="noopener noreferrer">Source code ↗</a>}</div>}
 </header>

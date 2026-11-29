@@ -67,3 +67,10 @@ A bot credential and administrator identifier were removed from its old README. 
 Use Node 22.23.4 or newer. `npm ci` and `npm run build` run Astro checks, Function type checks, static generation, and build regression checks. Cloudflare publishes `dist`, with the repository’s `functions` directory providing the comment endpoint.
 
 Database schemas and a dedicated Turnstile widget have been provisioned, and both Pages environment secrets are configured. The local full-function preview runs on port 4325. A production release publishes the tested static output and Pages Function together, then verifies the real-domain routing, search, and comment bindings.
+
+
+## Owner admin and reactions
+
+`src/pages/admin/` and `src/scripts/admin.ts` provide the mobile moderation interface. `functions/admin/[[path]].ts` protects the HTML, while `functions/api/admin/[[path]].ts` handles session checks, private pagination, moderation, and trusted author replies. Shared `server/admin-auth.ts` verifies Cloudflare Access signatures and the owner allowlist. Admin aliases and the API remain denied on noncanonical public hosts.
+
+`functions/api/loves.ts` and `src/scripts/loves.ts` implement signed anonymous browser reactions using existing D1, an aggregate edge cache, and one lazy count fetch. `0002_loves_and_moderation.sql` adds counts/votes, trusted author marks, and owner action history. Public reading remains static. See COMMENTS.md for operating instructions and EMDASH-ASSESSMENT.md for the separate CMS decision.

@@ -3,7 +3,7 @@ title: "Privacy Policy"
 date: "2026-11-29"
 ---
 
-This is Rizqi Fahma’s personal journal. You can read its articles without creating an account.
+This is Rizqi Fahma’s personal blog. You can read its articles without creating an account.
 
 ## Comments
 
@@ -16,6 +16,16 @@ Please do not include private contact details or information you do not want to 
 The comment form uses [Cloudflare Turnstile](https://www.cloudflare.com/privacypolicy/) for bot protection. It loads when you interact with the comment form, rather than when you begin reading an article. Cloudflare receives information needed to perform its security check.
 
 The app also uses a secret-salted hash derived from the requesting IP address and the current hour to limit repeated submissions. The comment database does not store raw IP addresses. Temporary token fingerprints prevent reuse of a security check. Rate-limit entries expire after an hour and token fingerprints after ten minutes; expired entries are cleaned up when later comments are submitted.
+
+## Loves
+
+A heart lets you add or remove a love for an article. The public count is stored in Cloudflare D1. Tapping a heart sets a signed, Secure, HttpOnly, same-site cookie named `__Host-riz-love` for up to one year. We store a hash of its random browser identifier with the post you loved, not your name or email. Reading counts alone does not set this cookie.
+
+The cookie remembers your selection on this browser. Clearing cookies or using another browser can create a separate reaction, so these counts do not represent verified individual people. Reaction records remain with the article’s count. A secret-salted hourly IP hash limits excessive writes; raw IP addresses are not stored in the reaction database.
+
+## Owner administration
+
+The private moderation page uses Cloudflare Access email-code sign-in for the owner’s allowed accounts. Its session lasts eight hours. Moderation records include the verified owner email, action, comment identifier, and time so changes can be traced. Pending and rejected comments and these audit records are restricted to the owner. The admin page does not load the site’s analytics scripts.
 
 ## Saved entries
 

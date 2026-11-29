@@ -15,7 +15,9 @@
     }
   ],
   "vars": {
-    "TURNSTILE_SITE_KEY": "0x4AAAAAAGXeDVBsxoC6SXSL"
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGXeDVBsxoC6SXSL",
+    "ACCESS_TEAM_DOMAIN": "https://helloheaven.cloudflareaccess.com",
+    "ACCESS_AUD": "e0d35ec7e467b2a4877272877ad0f75c524ca65ef564909f27f22d15a233082b"
   },
   "env": {
     "production": {
@@ -28,7 +30,9 @@
         }
       ],
       "vars": {
-        "TURNSTILE_SITE_KEY": "0x4AAAAAAGXeDVBsxoC6SXSL"
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAGXeDVBsxoC6SXSL",
+        "ACCESS_TEAM_DOMAIN": "https://helloheaven.cloudflareaccess.com",
+        "ACCESS_AUD": "e0d35ec7e467b2a4877272877ad0f75c524ca65ef564909f27f22d15a233082b"
       }
     }
   }

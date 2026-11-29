@@ -18,13 +18,16 @@
     "predev": "node scripts/ensure-reading-fonts.mjs && node scripts/generate-comment-posts.mjs",
     "comments:local": "wrangler pages dev dist --ip 127.0.0.1 --port 4325",
     "comments:migrate": "wrangler d1 migrations apply COMMENTS_DB --remote --env production",
-    "comments:moderate": "node scripts/moderate-comments.mjs"
+    "comments:moderate": "node scripts/moderate-comments.mjs",
+    "admin:local-setup": "node scripts/create-local-admin.mjs",
+    "test:integration": "node tests/admin-reactions.integration.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
     "@astrojs/rss": "^4.0.18",
     "@astrojs/sitemap": "^3.7.2",
-    "astro": "^7.4.13"
+    "astro": "^7.4.13",
+    "jose": "^6.2.18"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.8",

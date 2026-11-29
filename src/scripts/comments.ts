@@ -1,5 +1,5 @@
 export {}
-interface PublicComment { id:string; name:string; body:string; created_at:number; parent_id:string|null; reply_to:string|null }
+interface PublicComment { id:string; name:string; body:string; created_at:number; parent_id:string|null; reply_to:string|null; is_author?:number }
 interface CommentPage { enabled?:boolean; sitekey?:string; comments?:PublicComment[]; count?:number; nextCursor?:number|null; error?:string }
 interface TurnstileAPI { render(container: HTMLElement, options: Record<string,unknown>):string; reset(widget:string):void }
 declare global { interface Window { turnstile?: TurnstileAPI } }
@@ -31,7 +31,7 @@ if (section) {
     const byline = document.createElement('div'); byline.className = 'comment-author'
     const author = document.createElement('strong'); author.textContent = comment.name
     const time = document.createElement('time'); time.dateTime = new Date(comment.created_at).toISOString(); time.textContent = new Intl.DateTimeFormat('en',{dateStyle:'medium',timeStyle:'short'}).format(comment.created_at)
-    byline.append(author,time); item.append(byline)
+    byline.append(author);if(comment.is_author===1){const owner=document.createElement('span');owner.className='comment-owner';owner.textContent='Author';byline.append(owner)}byline.append(time); item.append(byline)
     if (comment.reply_to) { const target = document.createElement('p'); target.className = 'comment-parent'; target.textContent = `Replying to ${comment.reply_to}`; item.append(target) }
     const body = document.createElement('p'); body.className = 'comment-text'; body.textContent = comment.body; item.append(body)
     const button = document.createElement('button'); button.type = 'button'; button.className = 'comment-reply'; button.textContent = 'Reply'; const glyph = document.createElementNS('http://www.w3.org/2000/svg','svg'); glyph.setAttribute('class','icon'); glyph.setAttribute('aria-hidden','true'); const mark=document.createElementNS(glyph.namespaceURI,'use');mark.setAttribute('href','/icons.svg#reply');glyph.append(mark);button.prepend(glyph)

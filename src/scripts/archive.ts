@@ -60,3 +60,5 @@ if (archive) {
   window.addEventListener("popstate", () => { fromURL(); render() })
   fromURL(); render()
 }
+
+export {}

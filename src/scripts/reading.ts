@@ -22,3 +22,5 @@ if (body) {
   window.addEventListener("resize", updateProgress)
   updateProgress()
 }
+
+export {}

@@ -1,3 +1,10 @@
 # Official Cloudflare dummy keys, valid only for local test requests.
 TURNSTILE_SITE_KEY=1x00000000000000000000AA
 TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+
+# Local-only reaction signing key. Use a generated secret in deployed environments.
+LOVE_SECRET=local-only-reaction-fixture-key-not-for-production
+# Generate a signed local admin fixture with scripts/create-local-admin.mjs.
+ACCESS_TEAM_DOMAIN=https://local-admin.cloudflareaccess.com
+ACCESS_AUD=local-riz-admin
+ADMIN_EMAILS=admin@example.test

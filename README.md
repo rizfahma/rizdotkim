@@ -1,6 +1,6 @@
 # riz.kim
 
-Rizqi Fahma’s personal journal. Astro builds the reading pages as static HTML for Cloudflare Pages. A small Pages Function handles moderated guest comments with D1 and Turnstile.
+Rizqi Fahma’s personal journal. Astro builds the reading pages as static HTML for Cloudflare Pages. Small Pages Functions handle moderated guest comments, anonymous loves, and the protected mobile owner admin. Reading pages remain static.
 
 Use Node 22.23.4 or newer.
 
@@ -29,6 +29,7 @@ The example uses Cloudflare’s public dummy Turnstile keys. The server accepts 
 
 - [Project map](docs/PROJECT.md)
 - [Guest comments and moderation](docs/COMMENTS.md)
+- [EmDash assessment](docs/EMDASH-ASSESSMENT.md)
 - [Performance findings](PERFORMANCE.md)
 - [Design review](docs/DESIGN-REVIEW.md)
 

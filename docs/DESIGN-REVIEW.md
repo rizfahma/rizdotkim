@@ -10,7 +10,7 @@ Reviewed against the entire supplied design law on 29 November 2026. The final d
 | Em dashes | No new interface copy uses em dashes. Original article prose is retained. |
 | Pill / eyebrow badge | No decorative hero badge. |
 | Fraunces and Work Sans | Neither loaded. |
-| Glowy pill buttons | No glow, pill treatment, or gradient button. |
+| Glowy pill buttons | No glow or fully rounded pill. Requested glass buttons use only a monochrome surface gloss and inset top lip. |
 | Oversized icon in colored tile | No icon tiles. |
 | Floating cards | No looping floating cards. |
 | Cut-off glow | No glow to clip. |
@@ -44,7 +44,7 @@ Reviewed against the entire supplied design law on 29 November 2026. The final d
 | Didone serif default | No Didone display face. Headings use the user-requested JetBrains Mono style. |
 | Monospace house voice | Monospace is intentionally used for headings at the user’s request. Running prose uses Sentient; metadata, menus, and form labels use system text. |
 | One label treatment everywhere | Headings, prose, metadata, buttons, and native form labels have separate roles. No tracked uppercase labels. |
-| Botched glass | No glass or blur approximation. |
+| Botched glass | The user explicitly requested glass. One 10 px navbar backdrop filter provides translucency over scrolling content; buttons use a quiet gloss without individual blur layers. No external shadow, halo, or blur transition is added. Reduced-transparency has a solid fallback. |
 | Faint grid, restated | No full-page grid at any opacity. |
 | Botched fill animation | No fill/scale animation. |
 | Invisible entrance content | Content is visible by default. No opacity-zero reveal, IntersectionObserver entrance gate, or hydration requirement. |
@@ -186,3 +186,14 @@ All inherited checklist points were re-read after these changes. The specific us
 
 
 The background revision was checked at 320, 390, 768, 1440, and 1920 px. The artwork has z-index 0, the text/actions z-index 2, and pointer events are disabled on the artwork. It spans the viewport without horizontal overflow; a real pointer can reach the journal button. Worst-case foreground/background contrast was checked with the darkest artwork pixel at the chosen opacity, and secondary hero text was darkened to preserve readability.
+
+
+## Owner admin, reactions, and glass review
+
+Re-read every point above for this release. The specific requests for glass controls, JetBrains headings, date/time icons, hearts, and compact mobile spacing override the corresponding default cautions. No new marketing composition, font, hero artifact, sidebar, decorative badge, icon tile, floating card, shadow bloom, or entrance reveal was introduced. The existing celestial background remains behind readable text. Visible interface navigation now says Blog; original article wording is retained.
+
+The new admin is an actual populated moderation work surface. Status filters, refresh, reply, approval/rejection, restore, pagination, session expiry, and sign-out have real behavior. Draft close sits beside the reply label, separate from the single submit action. Plain text is inserted safely, long names/body text wrap, and controls remain reachable at 320 px. The footer uses a bare up-arrow glyph inside the requested glass control, with an accessible name and a working document-top target.
+
+The navbar is the only new backdrop-blur surface. Buttons use self-colored edges, a small inset lip, and tonal interaction without moving, scaling, animated underlines, or resting exterior shadows. Date/time marks and hearts reuse the local SVG sprite. Count states have textual accessible names and pressed state; color is not their only indicator. A reader who disables JavaScript still receives the writing and normal navigation. Unavailable admin controls begin disabled and a noscript explanation is visible.
+
+The latest mobile browser pass and screenshots supplement the earlier full design review. Automatic Axe scans are diagnostics, not a certification. Final release evidence and any authenticated-production limitation are recorded in PERFORMANCE.md.

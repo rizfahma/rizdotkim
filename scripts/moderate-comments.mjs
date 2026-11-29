@@ -18,7 +18,7 @@ else if(action==='reply'){
  try{body=readFileSync(replyFile,'utf8').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,'').trim()}catch{console.error('Could not read the reply text file.');process.exit(1)}
  if(!body||body.length>2000){console.error('Reply must contain 1–2,000 characters.');process.exit(1)}
  const quoted=body.replaceAll("'","''");const now=Date.now()
- query=`INSERT INTO comments (id,post,parent_id,name,body,status,created_at,moderated_at) SELECT '${randomUUID()}',post,id,'Rizqi Fahma','${quoted}','approved',${now},${now} FROM comments WHERE id='${id}' AND status='approved'; SELECT changes() AS replies_added;`
+ query=`INSERT INTO comments (id,post,parent_id,name,body,status,created_at,moderated_at,is_author) SELECT '${randomUUID()}',post,id,'Rizqi Fahma','${quoted}','approved',${now},${now},1 FROM comments WHERE id='${id}' AND status='approved'; SELECT changes() AS replies_added;`
 }else query=`UPDATE comments SET status='${action==='approve'?'approved':'rejected'}', moderated_at=${Date.now()} WHERE id='${id}'${action==='approve'?" AND status='pending'":" AND status IN ('pending','approved')"}`
 const command=['d1','execute','COMMENTS_DB',local?'--local':'--remote',...(local||preview?[]:['--env','production']),'--command',query,'--json']
 const result=spawnSync(fileURLToPath(new URL('../node_modules/.bin/wrangler',import.meta.url)),command,{stdio:'inherit',cwd:fileURLToPath(new URL('../',import.meta.url)),env:{...process.env,WRANGLER_SEND_METRICS:'false'}})
