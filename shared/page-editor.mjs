@@ -2,10 +2,31 @@
 export function pageEditorValue(collection,name,value){
  // Older entries inherit visible artwork when the optional flag is unset.
  // Match the public renderer without adding a value to the native save payload.
- return ['homepage','posts'].includes(collection)&&name==='show_artwork'&&value==null?true:value
+ return ['pages','homepage','posts','projects','legal','site_settings'].includes(collection)&&name==='show_artwork'&&value==null?true:value
 }
 
 export function pageEditorGroups(collection,item,fields,values={}){
+ if(['experience','projects','legal','site_settings'].includes(collection)){
+  const labels={title:collection==='experience'?'Company':collection==='site_settings'?'Site name':collection==='legal'?'Page title':'Project title',content:collection==='experience'?'Role description':collection==='legal'?'Legal text':'Project description',summary:'Short summary',date:collection==='legal'?'Last updated':'Project date',date_start:'Start date',date_end:'End date or current status',demo_url:'Project website',repo_url:'Source code link',artwork:'Image',show_artwork:collection==='site_settings'?'Show page background artwork':'Show background artwork',footer_url:'Footer name link'}
+  const artwork={id:'artwork',label:collection==='site_settings'?'Shared artwork':'Artwork',disclosure:true,note:values.show_artwork===false||values.show_artwork===0?'Hidden':values.artwork?'Custom image':collection==='site_settings'?'Original forest':'Shared image',help:collection==='site_settings'?'Default background for pages without their own image. Leave empty to keep the original forest. This switch controls page backgrounds; the homepage has its own artwork.':'Choose or upload a background image. Leave empty to use the shared artwork.',names:['artwork','show_artwork']}
+  const groups=collection==='experience'?[
+   {id:'content',label:'Work experience',help:'Published entries appear on both About and Work. For a current role, use Present as the end date.',names:['title','role','date_start','date_end']},
+   {id:'details',label:'Description',disclosure:true,names:['content']},
+  ]:collection==='projects'?[
+   {id:'content',label:'Project',names:['title','date','summary','content']},
+   {id:'details',label:'Topics',disclosure:true,names:['tags']},
+   {id:'links',label:'Links',disclosure:true,help:'Public destinations for this project.',names:['demo_url','repo_url']},artwork,
+  ]:collection==='legal'?[
+   {id:'content',label:'Legal page',names:['title','date','content']},artwork,
+  ]:[
+   {id:'content',label:'Site identity',names:['title']},
+   {id:'footer',label:'Footer',disclosure:true,help:'Footer text and signature link. Navigation links are managed in Menus.',names:['footer_text','footer_name','footer_url'],related:{href:'/_emdash/admin/menus',label:'Edit navigation menus'}},artwork,
+  ]
+  const known=new Set(groups.flatMap(group=>group.names))
+  groups[0].names.push(...Object.keys(fields).filter(name=>!known.has(name)))
+  if(!item?.id)for(const group of groups.slice(1))group.names=group.names.filter(name=>{if(!fields[name]?.required)return true;groups[0].names.push(name);return false})
+  return groups.map(group=>({...group,fields:group.names.filter(name=>fields[name]).map(name=>[name,{...fields[name],label:labels[name]||fields[name].label}])})).filter(group=>group.fields.length)
+ }
  if(collection==='homepage'||collection==='posts'){
   const home=collection==='homepage'
   const labels=home?{title:'Hero title',bio_lead:'Bio, first line',bio_followup:'Bio, second line',introduction:'Introduction',artwork:'Image',show_artwork:'Show hero artwork'}:{title:'Post title',content:'Writing',summary:'Short summary',date:'Post date',tags:'Topics',artwork:'Image',show_artwork:'Show background artwork'}

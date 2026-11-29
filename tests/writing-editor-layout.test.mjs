@@ -30,5 +30,5 @@ for(const collection of ['homepage','posts']){
  fields.future_field={kind:'string',label:'Future field'}
  assert(pageEditorGroups(collection,{id:'entry'},fields,values)[0].fields.some(([name])=>name==='future_field'))
 }
-assert.equal(pageEditorValue('projects','show_artwork',null),null)
+assert.equal(pageEditorValue('unknown_collection','show_artwork',null),null)
 console.log('Homepage/post focus, complete field access, new-entry requirements and non-mutating layouts passed.')

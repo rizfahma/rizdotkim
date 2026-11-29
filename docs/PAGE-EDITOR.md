@@ -6,10 +6,10 @@ Open [the production dashboard](https://riz.kim/_emdash/admin/) and sign in with
 | --- | --- |
 | Homepage | Home hero, introduction, labels and flowers. See HOMEPAGE-EDITOR.md. |
 | Pages | About, Work introduction, Projects introduction, Blog introduction/count, Search, Saved and the not-found page. Open the existing entry. |
-| Work experience | Company, role, dates and body. Published entries appear on both About and Work, newest first. |
-| Projects | Project title, summary, body, topics, date, website/source links and background artwork. Three original template projects remain private drafts. |
-| Legal pages | Existing privacy/terms text, links in the body, update date and background artwork. |
-| Site settings | Site name, footer name/text/link, shared background artwork and its master visibility switch. Open the existing entry. |
+| Work experience | Company, role and dates first; open Description for role details. Publishing updates both About and Work. |
+| Projects | Title, date, summary and description first; open Topics, Links or Artwork as needed. Three original template projects remain private drafts. |
+| Legal pages | Page title, last-updated date and legal text first; Artwork is separate. |
+| Site settings | Site name first; open Footer for its text/name/link or Shared artwork for page backgrounds. Open the existing entry. |
 | Blog posts | Title and writing first, with Post details and Artwork sections. See POST-EDITOR.md. Keep existing post slugs unchanged. |
 | Menus | Header, More, footer and legal navigation links, labels, order and new-tab behavior. |
 
@@ -27,6 +27,12 @@ The Artwork summary says **Shared image**, **Custom image** or **Hidden**. The *
 
 Blog count templates support `{count}`, `{first}` and `{last}`. Saved supports `{count}` and `{entries}`. The last token supplies entry/entries. Archive filtering, dates, saved storage and publishing logic remain automatic. This is content editing within the current design; layout and security changes still use a code release.
 
+Work experience, Projects, Legal pages and Site settings use the same phone toolbar as Homepage and Blog posts: labeled view/preview/publish controls above the scrolling form, 48px minimum targets and a **Settings** button for advanced metadata. Required dates stay in the main form. Enter at the end of a Project or Legal title focuses its visible writing area; Company and Site name remain ordinary inputs. Work has no separate draft preview because an entry appears within the About/Work lists.
+
+For a current job, put **Present** in End date or current status. For a project, use **Links** to change its website or source-code destination; links in the description use the rich editor. Site settings' **Footer** controls the signature link, while **Edit navigation menus** opens the separate navigation editor. **Shared artwork** explains its site-wide effect and the independent homepage image. Empty artwork on a Project or Legal page inherits the shared image; an empty shared selection uses the original forest print. An unset visibility value displays as on, matching the public default, without rewriting the stored record.
+
+Save/reopen to check the draft, then publish and confirm. Publishing Site settings can update many pages at once; previewing its entry shows the homepage rather than every affected footer/background. Its shared artwork applies to secondary pages, while Homepage has separate controls. Existing entries, slugs and access permissions remain in place.
+
 # Implementation and release checks
 
 Page content is queried server-side with EmDash cache hints. Published entry, collection and shared-settings changes invalidate dependent cached HTML, including the work lists and sitemap. No reader React island or page-builder runtime was added. Existing media URL validation and bounded image transformations are reused. Navigation and new-tab links retain safe URL checks and noopener/noreferrer.
@@ -35,8 +41,10 @@ The five new collections are defined in `shared/pages.ts`; source-preserving mig
 
 Run `node tests/pages.integration.mjs` only against the initialized disposable localhost CMS on port 4333. It checks draft privacy, publication, executable-link rejection, anonymous optimized artwork, visibility, shared footer updates, work appearing in both pages, project links and sitemap, and escaped text. Mutated fixtures are restored in a finally block, with explicit nulls for cleared optional media/links because native updates merge omitted properties.
 
-The focused editor is a private presentation adapter, not a new content schema or save API. `shared/page-editor.mjs` chooses the displayed field groups for Pages, Homepage and Blog posts. The native editor retains the full record, draft state, validation, revision handling and publishing payload, including values not displayed for that template. Other collections retain their existing forms. Native link repeaters gain compact rows and keyboard-operable edit buttons. Homepage and Blog posts use the native pinned action bar on mobile, with labeled controls; the publish/save handlers and confirmations are unchanged.
+The focused editor is a private presentation adapter, not a new content schema or save API. `shared/page-editor.mjs` chooses the displayed field groups for Pages, Homepage, Blog posts, Work experience, Projects, Legal pages and Site settings. The native editor retains the full record, draft state, validation, revision handling and publishing payload, including values not displayed for that template. Unknown collections retain their native forms. Native link repeaters gain compact rows and keyboard-operable edit buttons. The six collection editors other than Pages use the native pinned action bar on mobile, with labeled controls; publish/save handlers and confirmations are unchanged.
 
 `scripts/prepare-cms-editor.mjs` applies the adapter during install, development and builds. EmDash 1.6.0 has no per-entry field-layout hook, so this deliberately pins the adapter to that admin version and verifies the pristine source hash before patching. A changed SDK fails the build with a review instruction rather than silently applying an incompatible patch. Review and retest this adapter when upgrading EmDash. `node tests/page-editor-layout.test.mjs` checks template selection and new-page requirements. No reader asset, database migration, access policy or service is added by the editor adapter.
 
 `node tests/writing-editor-layout.test.mjs` covers Homepage/Blog field grouping, complete field access, required new-entry fields and the display-only inherited artwork default. That default never populates the native record or save payload unless the owner uses the switch.
+
+`node tests/content-editor-layout.test.mjs` covers the remaining four collection layouts, complete/unique field access, visible required fields, future schema additions, inherited artwork states and non-mutating record/schema presentation. Tests and browser fixtures never target a remote database for write/publish checks.

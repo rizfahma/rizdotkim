@@ -10,12 +10,18 @@ const file=path.join(dist,'App-6p4snG9E.js'),start='/* riz.kim focused editor: s
 let source=await fs.readFile(file,'utf8'),original=source.replace(new RegExp('\\n'+start.replaceAll(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[\\s\\S]*?'+end.replaceAll(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\n?'),'')
 // Reverse the previous release's title condition as well as the current one.
 if(source.includes(start))original=original.replace('isDocumentTitle: collection !== "pages" && name === documentTitleField,','isDocumentTitle: name === documentTitleField,')
-const edits=[
- ['(fieldsLoading ? [] : Object.entries(fields)).map(([name, field]) => {','rizRenderPageEditorFields(collection, item, fieldsLoading ? {} : fields, formData, ([name, field]) => {'],
- ['value: formData[name],','value: pageEditorValue(collection, name, formData[name]),'],
+// Reverse the Homepage/Posts-only presentation used by the previous release.
+if(source.includes(start))for(const[from,to]of [
  ['isDocumentTitle: name === documentTitleField,','isDocumentTitle: !["pages", "homepage"].includes(collection) && name === documentTitleField,'],
  ['const pinEditorBar = !isBelowLg || isViewing;','const pinEditorBar = !isBelowLg || isViewing || ["homepage", "posts"].includes(collection);'],
  ['"data-emdash-editor-bar": "",','"data-emdash-editor-bar": "",\n\t\t\t"data-riz-writing-editor": ["homepage", "posts"].includes(collection) ? "" : void 0,'],
+])original=original.replace(to,from)
+const edits=[
+ ['(fieldsLoading ? [] : Object.entries(fields)).map(([name, field]) => {','rizRenderPageEditorFields(collection, item, fieldsLoading ? {} : fields, formData, ([name, field]) => {'],
+ ['value: formData[name],','value: pageEditorValue(collection, name, formData[name]),'],
+ ['isDocumentTitle: name === documentTitleField,','isDocumentTitle: !["pages", "homepage", "experience", "site_settings"].includes(collection) && name === documentTitleField,'],
+ ['const pinEditorBar = !isBelowLg || isViewing;','const pinEditorBar = !isBelowLg || isViewing || ["homepage", "posts", "experience", "projects", "legal", "site_settings"].includes(collection);'],
+ ['"data-emdash-editor-bar": "",','"data-emdash-editor-bar": "",\n\t\t\t"data-riz-writing-editor": ["homepage", "posts", "experience", "projects", "legal", "site_settings"].includes(collection) ? "" : void 0,'],
  ['icon: /* @__PURE__ */ jsx(GlobeSimpleX, {}),\n\t\t\tclassName: compact ? cn(compactBarButtonClassName, "max-sm:-order-1") : void 0,','icon: /* @__PURE__ */ jsx(GlobeSimpleX, {}),\n\t\t\t"data-riz-unpublish": "",\n\t\t\tclassName: compact ? cn(compactBarButtonClassName, "max-sm:-order-1") : void 0,'],
  ['onDocumentTitleExit: portableTextEditor ? focusDocumentBody : void 0,','onDocumentTitleExit: collection !== "pages" && portableTextEditor ? focusDocumentBody : void 0,'],
  ['onArrowUpAtStart: isDocumentBody && hasDocumentTitle ? focusDocumentTitle : void 0,','onArrowUpAtStart: collection !== "pages" && isDocumentBody && hasDocumentTitle ? focusDocumentTitle : void 0,'],

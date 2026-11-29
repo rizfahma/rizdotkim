@@ -9,7 +9,7 @@ assert(keys('saved').includes('empty_text'));assert(keys('saved').includes('acti
 assert(keys('blog').includes('count_label'));assert(!keys('blog').includes('action_url'))
 assert(keys('404').includes('action_url'));assert(!keys('404').includes('empty_text'))
 for(const slug of ['work','projects','search','new-custom-page'])for(const name of ['profile_name','empty_text','action_url','count_label'])assert(!keys(slug).includes(name),slug+' should not expose '+name)
-assert.equal(pageEditorGroups('projects',{id:'project'},fields,values),null)
+assert.equal(pageEditorGroups('unknown_collection',{id:'entry'},fields,values),null)
 const fresh=pageEditorGroups('pages',null,fields,{})
 assert(fresh.find(g=>g.id==='content').fields.some(([name])=>name==='title'),'New pages need their required name in the main form')
 assert(get('about').find(g=>g.id==='settings').fields.some(([name])=>name==='heading'))
