@@ -53,7 +53,7 @@
   "vars": {
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGYB9v7jE3cZO-FS",
     "ACCESS_TEAM_DOMAIN": "https://helloheaven.cloudflareaccess.com",
-    "ACCESS_AUD": "0000000000000000000000000000000000000000000000000000000000000000"
+    "ACCESS_AUD": "2a50f18806b47f42ffa74e0c0a727fb7e01f8ff4c9d5cb8088322a5983aff0ff"
   },
   "triggers": {
     "crons": [

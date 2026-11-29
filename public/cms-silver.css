@@ -4,3 +4,9 @@ html[data-mode=light] button:not([role=checkbox]):not([role=switch]):hover:not(:
 html[data-mode=light] button[aria-pressed=true]{background:#bfc0c5;color:#242326}
 html[data-mode=light] button:focus-visible{outline:2px solid #55514d;outline-offset:2px}
 @media(max-width:600px){html[data-mode=light] button:not([role=checkbox]):not([role=switch]){min-height:40px}}
+/* Kumo renders primary fills in a separate decorative span. */
+html[data-mode=light] button[data-kumo-component=Button]{color:#242326!important;--kumo-button-emphasis-ring:#b1b2b7!important}
+html[data-mode=light] button[data-kumo-component=Button]>span[aria-hidden=true].absolute.inset-0{background:none;box-shadow:none}
+#field-summary{height:96px;min-height:96px;resize:vertical}
+/* Important Kumo utility colors live in a layer; this earlier layer keeps contrast. */
+@layer properties{html[data-mode=light] button[data-kumo-component=Button]{color:#242326!important}}

@@ -20,7 +20,7 @@ async function fetch(request:Request,env:Cloudflare.Env,ctx:ExecutionContext){
  if(path==='/admin'||path.startsWith('/admin/')||path.startsWith('/api/'))headers.set('Cache-Control','private, no-store')
  if(path==='/admin'||path.startsWith('/admin/')){headers.set('X-Frame-Options','DENY');headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")}
  const final=new Response(response.body,{status:response.status,statusText:response.statusText,headers})
- if(path.startsWith('/_emdash/admin')&&headers.get('Content-Type')?.includes('text/html')){const themed=new HTMLRewriter().on('head',{element(el){el.append('<link rel="stylesheet" href="/cms-silver.css">',{html:true})}}).transform(final);return new Response(themed.body?webStream(themed.body):null,{status:themed.status,headers:[...themed.headers]})}
+ if(path.startsWith('/_emdash/admin')&&headers.get('Content-Type')?.includes('text/html')){const themed=new HTMLRewriter().on('head',{element(el){el.append('<script src="/cms-theme.js"></script><link rel="stylesheet" href="/cms-silver.css">',{html:true})}}).transform(final);return new Response(themed.body?webStream(themed.body):null,{status:themed.status,headers:[...themed.headers]})}
  return final
 }
 export default {...handler,fetch,scheduled:createScheduledHandler()}
