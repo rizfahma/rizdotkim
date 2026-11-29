@@ -5,7 +5,7 @@ This branch is an isolated trial at https://preview.riz.kim. Production https://
 - Read: https://preview.riz.kim
 - Write: https://preview.riz.kim/_emdash/admin/
 - Moderate and reply: https://preview.riz.kim/admin/
-- Sign-in activation is pending owner confirmation. Until activated, private routes return 403.
+- The owner approved sign-in activation. Saving the prepared Access app is waiting for a brief idle period in Brave; user tab changes interrupted the save. Until the app and its audience are verified, private routes return 403.
 
 The reader design is retained. Buttons use silver surfaces, dark labels, a deeper silver hover, and the existing measured icon spacing. The dragon is replaced by an original winged hourglass engraving. See ARTWORK.md.
 
@@ -19,7 +19,7 @@ The 58 existing posts were converted to Portable Text. Original slugs, titles, s
 
 ## Writing from a phone
 
-After owner sign-in is enabled, open the writer link, choose Blog posts and create a Blog post. Enter Title, Summary and Post, then save the draft. Saving alone does not publish. Use Publish and confirm Publish now to make it visible in this preview. The top toolbar remains available on mobile. Use Show settings for the slug, author, scheduling and other publishing settings.
+After owner sign-in is activated, open the writer link, choose Blog posts and create a Blog post. Enter Title, Summary and Post, then save the draft. Saving alone does not publish. Use Publish and confirm Publish now to make it visible in this preview. The top toolbar remains available on mobile. Use Show settings for the slug, author, scheduling and other publishing settings.
 
 Keep an imported post's slug unchanged during the trial so existing comment and love keys continue to match it. Publishing new posts is supported by the existing comment and love APIs, without rebuilding a list of allowed post URLs.
 
@@ -36,7 +36,7 @@ The Comments menu goes to the existing moderation interface, which supports pend
 - Eleven local integration checks: a new CMS post accepts loves, retries are idempotent, unlike works, guest comments stay pending, owner authentication is required, approve-and-reply works and cross-origin writes are rejected.
 - Real browser reader interactions at desktop and 390/320px: silver controls, search, menu, article navigation and no horizontal overflow. Hero button SVG center matched the control center exactly. Hover changes color without moving the button.
 - Axe checks on the deployed home, blog and article pages: zero WCAG A/AA violations reported.
-- Production dependency audit: zero reported vulnerabilities.
+- Preview runtime dependency audit: zero reported vulnerabilities.
 
 The minified server bundle is about 2.7 MiB compressed; measured Worker startup was 40ms. The first uncached home request measured 3.7s TTFB before enabling D1 read replication; a subsequent edge hit measured 224ms and a warmed browser article navigation 53ms. These are spot measurements, not a mobile-network benchmark. D1 read replication is enabled for the preview CMS, with request-scoped sessions and coalescing. Public route caching uses Astro's Cloudflare provider and EmDash cache hints. Publishing invalidation still requires a real authenticated deployment check before considering a production migration.
 
