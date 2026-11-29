@@ -1,8 +1,14 @@
 name: Sync public reading archive
+run-name: Public archive sync ${{ inputs.signal || 'repair' }}
 on:
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
+    inputs:
+      signal:
+        description: Opaque publication signal, without content or private data
+        required: false
+        type: string
 permissions:
   contents: write
 concurrency:
@@ -28,15 +34,7 @@ jobs:
           persist-credentials: true
       - name: Fetch published content and reader assets
         run: node scripts/sync-public-archive.mjs --output reading-archive/archive
-      - name: Commit only the public snapshot
-        working-directory: reading-archive
-        run: |
-          git add -- archive
-          if git diff --cached --quiet; then
-            echo 'Published archive already current.'
-            exit 0
-          fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Sync published blog archive'
-          git push origin HEAD:codex/engagement-origin
+      - name: Commit only the public snapshot, or retry its deployment
+        run: node scripts/commit-public-archive.mjs
+      - name: Verify the static archive is live
+        run: node scripts/verify-archive-deployment.mjs

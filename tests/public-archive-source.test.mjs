@@ -8,3 +8,4 @@ assert.equal((await worker.fetch(new Request(url('/api/comments'),{method:'POST'
 assert.equal((await worker.fetch(new Request(url('/_emdash/admin/')),env)).status,404);assert.equal(calls,0)
 const response=await worker.fetch(new Request(url('/about/?preview=never-forward'),{headers:{Authorization:'Bearer never-forward',Cookie:'never-forward=1'}}),env);assert.equal(await response.text(),'Public');assert(!response.headers.has('Set-Cookie'));assert.equal(calls,1)
 console.log('Anonymous archive source rejects writes/private paths and strips authentication and cookies.')
+assert.equal(response.headers.get('Cache-Control'),'no-store','Archive reads must not reuse stale HTML after publication')

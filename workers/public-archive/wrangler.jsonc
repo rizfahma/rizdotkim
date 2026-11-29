@@ -1,11 +1,44 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "rizdotkim-public-archive",
-  "main": "index.mjs",
+  "main": "worker.ts",
   "compatibility_date": "2026-11-29",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "workers_dev": true,
   "preview_urls": false,
-  "services": [{"binding":"SITE","service":"rizdotkim"}],
-  "observability": {"enabled":true,"head_sampling_rate":0.1}
+  "services": [
+    {
+      "binding": "SITE",
+      "service": "rizdotkim"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.1
+  },
+  "vars": {
+    "SYNC_ENABLED": "false",
+    "GITHUB_APP_ID": "",
+    "GITHUB_INSTALLATION_ID": "",
+    "GITHUB_REPOSITORY_ID": "791464684"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ARCHIVE_COORDINATOR",
+        "class_name": "ArchiveCoordinator"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "archive-sync-v1",
+      "new_sqlite_classes": [
+        "ArchiveCoordinator"
+      ]
+    }
+  ],
+  "upload_source_maps": true
 }

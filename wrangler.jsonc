@@ -70,6 +70,11 @@
     {
       "binding": "COMMENT_NOTIFICATIONS",
       "service": "rizdotkim-comment-notifications"
+    },
+    {
+      "binding": "ARCHIVE_SYNC",
+      "service": "rizdotkim-public-archive",
+      "entrypoint": "ArchiveSignals"
     }
   ],
   "images": {
