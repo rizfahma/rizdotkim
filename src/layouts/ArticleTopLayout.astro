@@ -1,8 +1,8 @@
 ---
 import Icon from "@components/Icon.astro"
-import type { CollectionEntry } from "astro:content"
+import type { SiteEntry } from "@lib/posts"
 import { formatDate, readingTime } from "@lib/utils"
-interface Props { entry: CollectionEntry<"blog"> | CollectionEntry<"projects"> }
+interface Props { entry: SiteEntry }
 const { entry } = Astro.props
 ---
 <header class="article-heading"><a class="back-link" href={`/${entry.collection}/`}>{entry.collection === "blog" ? "The blog" : "All projects"}</a><div class="article-meta"><time datetime={entry.data.date.toISOString()}><Icon name="calendar" />{formatDate(entry.data.date)}</time><span><Icon name="clock" />{readingTime(entry.body ?? "")}</span></div><h1>{entry.data.title}</h1><p class="article-summary">{entry.data.summary}</p>

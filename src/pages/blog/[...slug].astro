@@ -1,17 +1,13 @@
 ---
-import type { CollectionEntry } from "astro:content"
 import PageLayout from "@layouts/PageLayout.astro"
 import ArticleTopLayout from "@layouts/ArticleTopLayout.astro"
 import ArticleBottomLayout from "@layouts/ArticleBottomLayout.astro"
 import Icon from "@components/Icon.astro"
 import ReadingTools from "@components/ReadingTools.astro"
 import PostComments from "@components/PostComments.astro"
-import { publishedPosts } from "@lib/posts"
-export async function getStaticPaths() {
-  return (await publishedPosts()).map(post => ({ params: { slug: post.id }, props: post }))
-}
-type Props = CollectionEntry<"blog">
-const post = Astro.props
+import { blogPost } from "@lib/posts"
+const post = await blogPost(Astro.params.slug||'',Astro.cache)
+if(!post)return Astro.rewrite('/404')
 ---
 <PageLayout title={post.data.title} description={post.data.summary}>
   <progress class="reading-progress" max="100" value="0" aria-label="Reading progress"></progress>

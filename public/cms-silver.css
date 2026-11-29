@@ -1,0 +1,6 @@
+/* Keep EmDash's tested controls and editor layout; share the blog's silver states. */
+html[data-mode=light] button:not([role=checkbox]):not([role=switch]){background:#e4e4e6;background-image:none;color:#242326;border-color:#c8c9cd;box-shadow:inset 0 1px 0 #ffffffb3;transform:none;min-height:36px}
+html[data-mode=light] button:not([role=checkbox]):not([role=switch]):hover:not(:disabled){background:#c8c9cd;background-image:none;color:#242326;transform:none}
+html[data-mode=light] button[aria-pressed=true]{background:#bfc0c5;color:#242326}
+html[data-mode=light] button:focus-visible{outline:2px solid #55514d;outline-offset:2px}
+@media(max-width:600px){html[data-mode=light] button:not([role=checkbox]):not([role=switch]){min-height:40px}}

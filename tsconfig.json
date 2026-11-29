@@ -12,7 +12,9 @@
   "include": [
     ".astro/types.d.ts",
     "src/**/*.ts",
-    "src/**/*.astro"
+    "src/**/*.astro",
+    "worker-configuration.d.ts",
+    "emdash-env.d.ts"
   ],
   "exclude": [
     "dist",

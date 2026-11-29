@@ -2,6 +2,6 @@
 import PageLayout from "@layouts/PageLayout.astro"
 import Archive from "@components/Archive.astro"
 import { publishedPosts } from "@lib/posts"
-const posts = await publishedPosts()
+const posts = await publishedPosts(Astro.cache)
 ---
 <PageLayout title="Blog" description="Browse Rizqi Fahma’s personal writing on life, books, travel, and technology."><div class="archive-page page-width"><header class="page-heading"><h1>Blog</h1><p>{posts.length} entries · {posts.at(-1)?.data.date.getUTCFullYear()}–{posts[0]?.data.date.getUTCFullYear()}</p></header><Archive entries={posts} /></div></PageLayout>

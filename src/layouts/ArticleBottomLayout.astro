@@ -1,16 +1,18 @@
 ---
-import { getCollection, render, type CollectionEntry } from "astro:content"
+import { getCollection, render } from "astro:content"
+import { PortableText } from "emdash/ui"
+import { publishedPosts, type SiteEntry } from "@lib/posts"
 import Icon from '@components/Icon.astro'
-interface Props { entry: CollectionEntry<"blog"> | CollectionEntry<"projects"> }
+interface Props { entry: SiteEntry }
 const { entry } = Astro.props
-const { Content } = await render(entry)
-const entries = (await getCollection(entry.collection)).filter(post => !post.data.draft).sort((a,b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id))
+const Content = entry.collection === "blog" ? null : (await render(entry)).Content
+const entries = entry.collection === "blog" ? await publishedPosts(Astro.cache) : (await getCollection("projects")).filter(post => !post.data.draft).sort((a,b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id))
 const index = entries.findIndex(post => post.id === entry.id)
 const newer = entries[index - 1]
 const older = entries[index + 1]
 const alternatives = entries.filter(post=>post.id!==entry.id)
 ---
-<article class="prose article-body" id="article-body"><Content /></article>
+<article class="prose article-body" id="article-body">{entry.collection === "blog" ? <PortableText value={entry.data.content} /> : Content && <Content />}</article>
 <nav class="continue-reading" aria-label="Continue reading"><div class="continue-heading"><Icon name="journal" /><h2>Another page?</h2></div><div class="adjacent-posts">{older && <a href={`/${older.collection}/${older.id}/`} class="previous-entry"><span><Icon name="arrow-left" />Previous entry</span><strong>{older.data.title}</strong></a>}{newer && <a href={`/${newer.collection}/${newer.id}/`} class="next-entry"><span>Next entry<Icon name="arrow-right" /></span><strong>{newer.data.title}</strong></a>}</div>{alternatives.length>0&&<a class="random-entry" href={`/${alternatives[0].collection}/${alternatives[0].id}/`} data-random-entry data-random-paths={JSON.stringify(alternatives.map(post=>`/${post.collection}/${post.id}/`))}><Icon name="shuffle" /><span><strong>Take the scenic route</strong><small>Pick a random entry from the blog</small></span><Icon name="arrow-right" /></a>}</nav>
 <script>
  document.querySelectorAll<HTMLAnchorElement>('[data-random-entry]').forEach(link=>{

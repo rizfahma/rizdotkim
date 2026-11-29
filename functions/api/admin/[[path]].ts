@@ -1,7 +1,7 @@
 import type { PagesFunction } from '@cloudflare/workers-types'
 import { authorizeAdmin } from '../../../server/admin-auth'
 import { boundedJson, json, safeEqual } from '../../../server/http'
-import { publishedPostIds } from '../../../shared/published-posts'
+import { isPublishedPost } from '../../../shared/published-posts'
 const statuses=['pending','approved','rejected'] as const
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
 interface CommentRow {seq:number;id:string;post:string;parent_id:string|null;name:string;body:string;status:typeof statuses[number];created_at:number;moderated_at:number|null;is_author:number;parent_name?:string|null;parent_body?:string|null}
@@ -13,12 +13,7 @@ export const onRequest:PagesFunction<Cloudflare.Env>=async context=>{
  const path=url.pathname.replace(/\/$/,'')
  if(request.method==='GET'&&path==='/api/admin/session'){
   const notification=await env.COMMENTS_DB.prepare('SELECT COUNT(*) AS queued,COALESCE(SUM(attempts>0),0) AS retrying FROM comment_notifications WHERE delivered_at IS NULL').first<{queued:number;retrying:number}>()
-  return json({email:identity.email,expiresAt:identity.expiresAt,csrf:identity.csrf,emailNotifications:Boolean(env.COMMENT_NOTIFICATIONS),notification})
- }
- if(path==='/api/admin/notifications/test'&&request.method==='POST'){
-  if(request.headers.get('Origin')!==url.origin||!await safeEqual(request.headers.get('X-CSRF-Token')||'',identity.csrf))return json({error:'Refresh your session before sending a test.'},403)
-  if(!env.COMMENT_NOTIFICATIONS)return json({error:'Email alerts are not enabled in this environment.'},503)
-  try{const result=await env.COMMENT_NOTIFICATIONS.fetch('https://notifications.internal/test',{method:'POST'});return result.ok?json({success:true}):json({error:result.status===429?'Wait one minute before sending another test.':'The test email could not be sent. Try again later.'},result.status===429?429:503)}catch{return json({error:'The email service is unavailable. Try again later.'},503)}
+  return json({email:identity.email,expiresAt:identity.expiresAt,csrf:identity.csrf,emailNotifications:false,notification})
  }
  if(path!=='/api/admin/comments')return json({error:'Not found.'},404)
  try{
@@ -36,7 +31,7 @@ export const onRequest:PagesFunction<Cloudflare.Env>=async context=>{
   const data=await boundedJson(request)
   if(typeof data.id!=='string'||!uuid.test(data.id)||!['approve','reject','restore','reply'].includes(String(data.action))||!statuses.includes(data.expectedStatus as typeof statuses[number]))return json({error:'Invalid moderation action.'},400)
   const comment=await env.COMMENTS_DB.prepare('SELECT * FROM comments WHERE id=?').bind(data.id).first<CommentRow>()
-  if(!comment||!publishedPostIds.has(comment.post))return json({error:'Comment not found.'},404)
+  if(!comment||!await isPublishedPost(comment.post, env))return json({error:'Comment not found.'},404)
   const now=Date.now()
   if(data.action==='reply'){
    const text=typeof data.text==='string'?data.text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,'').trim():''

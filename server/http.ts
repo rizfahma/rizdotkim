@@ -10,5 +10,5 @@ export async function boundedJson(request:Request,max=12000):Promise<Record<stri
 }
 export async function digest(value:string) {return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).map(b=>b.toString(16).padStart(2,'0')).join('')}
 export const loopback=(host:string)=>host==='127.0.0.1'||host==='localhost'
-export const publicHost=(host:string)=>host==='riz.kim'||host==='fahma.pages.dev'||host.endsWith('.fahma.pages.dev')||loopback(host)
+export const publicHost=(host:string)=>host==='preview.riz.kim'||loopback(host)
 export async function safeEqual(a:string,b:string) {const x=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(a)));const y=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(b)));return crypto.subtle.timingSafeEqual(x,y)}

@@ -1,8 +1,8 @@
 ---
 import PostRow from "@components/PostRow.astro"
 import Icon from "@components/Icon.astro"
-import type { CollectionEntry } from "astro:content"
-interface Props { entries: (CollectionEntry<"blog"> | CollectionEntry<"projects">)[]; search?: boolean }
+import type { SiteEntry } from "@lib/posts"
+interface Props { entries: (SiteEntry)[]; search?: boolean }
 const { entries, search = false } = Astro.props
 const years = [...new Set(entries.map(entry => entry.data.date.getUTCFullYear()))]
 const tags = [...new Set(entries.flatMap(entry => entry.data.tags))].sort((a,b) => a.localeCompare(b))

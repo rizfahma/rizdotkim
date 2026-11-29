@@ -4,7 +4,7 @@ import { digest, loopback } from './http'
 let publicKeys: {issuer:string;resolve:JWTVerifyGetKey} | undefined
 export async function authorizeAdmin(request:Request,env:Cloudflare.Env) {
  const host=new URL(request.url).hostname
- if(host!=='riz.kim'&&!loopback(host))return null
+ if(host!=='preview.riz.kim'&&!loopback(host))return null
  const issuer=env.ACCESS_TEAM_DOMAIN?.replace(/\/$/,'');const audience=env.ACCESS_AUD
  const allowed=(env.ADMIN_EMAILS||'').split(',').map(v=>v.trim().toLowerCase()).filter(Boolean)
  const token=request.headers.get('Cf-Access-Jwt-Assertion')

@@ -1,10 +1,10 @@
 import type { PagesFunction } from '@cloudflare/workers-types'
-import { publishedPostIds } from '../../shared/published-posts'
+import { isPublishedPost } from '../../shared/published-posts'
 
-type Env = Cloudflare.Env | Cloudflare.ProductionEnv
+type Env = Cloudflare.Env
 const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'" }
 function json(data: unknown, status = 200) { return new Response(JSON.stringify(data), { status, headers }) }
-function permittedHost(host: string) { return host === 'riz.kim' || host === 'fahma.pages.dev' || host.endsWith('.fahma.pages.dev') || host === 'localhost' || host === '127.0.0.1' }
+function permittedHost(host: string) { return host === 'preview.riz.kim' || host === 'localhost' || host === '127.0.0.1' }
 function ready(env: Env) { return Boolean(env.COMMENTS_DB && env.TURNSTILE_SECRET && env.TURNSTILE_SITE_KEY) }
 const clean = (value: string) => value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim()
 async function digest(value: string) { return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)))).map(byte => byte.toString(16).padStart(2,'0')).join('') }
@@ -12,7 +12,7 @@ async function digest(value: string) { return Array.from(new Uint8Array(await cr
 const getComments: PagesFunction<Env> = async context => {
   const url = new URL(context.request.url)
   const post = url.searchParams.get('post') || ''
-  if (!publishedPostIds.has(post)) return json({ error: 'This post was not found.' }, 404)
+  if (!await isPublishedPost(post, context.env)) return json({ error: 'This post was not found.' }, 404)
   if (!ready(context.env)) return json({ enabled: false, error: 'Comments are being set up. Please check back soon.' }, 503)
   const cursor = Number(url.searchParams.get('after') || 0)
   if (!Number.isSafeInteger(cursor) || cursor < 0) return json({ error: 'Invalid comment page.' }, 400)
@@ -45,7 +45,7 @@ const postComment: PagesFunction<Env> = async context => {
     const bytes = new Uint8Array(length); let offset = 0; for (const chunk of chunks) { bytes.set(chunk,offset); offset += chunk.length }
     let body: Record<string,unknown>
     try { const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes)); if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error(); body = parsed as Record<string,unknown> } catch { return json({ error: 'This comment could not be read.' }, 400) }
-    if (typeof body.post !== 'string' || !publishedPostIds.has(body.post)) return json({ error: 'This post was not found.' }, 404)
+    if (typeof body.post !== 'string' || !await isPublishedPost(body.post, context.env)) return json({ error: 'This post was not found.' }, 404)
     if (typeof body.name !== 'string' || typeof body.text !== 'string') return json({ error: 'Please enter your name and comment.' }, 400)
     const name = clean(body.name); const text = clean(body.text)
     if (!name || name.length > 80 || /[\r\n]/.test(name) || !text || text.length > 2000) return json({ error: 'Use a name up to 80 characters and a comment up to 2,000 characters.' }, 400)
@@ -79,10 +79,6 @@ const postComment: PagesFunction<Env> = async context => {
       env.COMMENTS_DB.prepare("INSERT INTO comments (id,post,parent_id,name,body,status,created_at) VALUES (?,?,?,?,?,'pending',?)").bind(commentId,body.post,parent,name,text,now),
       env.COMMENTS_DB.prepare('INSERT INTO comment_notifications(comment_id,created_at,next_attempt_at) VALUES(?,?,?)').bind(commentId,now,now)
     ])
-    // The comment is already durable. Email delivery must never delay or invalidate its success response.
-    if(url.hostname==='riz.kim'&&'COMMENT_NOTIFICATIONS' in env&&env.COMMENT_NOTIFICATIONS){
-      context.waitUntil(env.COMMENT_NOTIFICATIONS.fetch('https://notifications.internal/dispatch',{method:'POST'}).then(response=>{if(!response.ok)console.error(JSON.stringify({event:'comment_notification_queued_for_retry'}))}).catch(()=>{console.error(JSON.stringify({event:'comment_notification_queued_for_retry'}))}))
-    }
     context.waitUntil(env.COMMENTS_DB.batch([env.COMMENTS_DB.prepare('DELETE FROM comment_used_tokens WHERE expires_at < ?').bind(now),env.COMMENTS_DB.prepare('DELETE FROM comment_rate_limits WHERE expires_at < ?').bind(now)]))
     return json({ success: true, status: 'pending', message: 'Thanks! Your comment will appear after it has been reviewed.' }, 202)
   } catch { console.error(JSON.stringify({ event: 'comments_submit_failed' })); return json({ error: 'Your comment could not be saved. Please try again.' }, 503) }

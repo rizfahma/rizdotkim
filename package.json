@@ -9,33 +9,48 @@
     "dev": "astro dev",
     "dev:network": "astro dev --host",
     "start": "astro dev",
-    "build": "astro check && tsc -p tsconfig.functions.json --noEmit && tsc -p workers/comment-notifications/tsconfig.json --noEmit && astro build && node scripts/check-build.mjs",
+    "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "preview:network": "astro preview --host",
     "check:build": "node scripts/check-build.mjs",
-    "prebuild": "node scripts/ensure-reading-fonts.mjs && node scripts/generate-comment-posts.mjs",
-    "predev": "node scripts/ensure-reading-fonts.mjs && node scripts/generate-comment-posts.mjs",
+    "prebuild": "node scripts/ensure-reading-fonts.mjs",
+    "predev": "node scripts/ensure-reading-fonts.mjs",
     "comments:local": "wrangler pages dev dist --ip 127.0.0.1 --port 4325",
-    "comments:migrate": "wrangler d1 migrations apply COMMENTS_DB --remote --env production",
+    "comments:migrate": "wrangler d1 migrations apply COMMENTS_DB --remote",
     "comments:moderate": "node scripts/moderate-comments.mjs",
     "admin:local-setup": "node scripts/create-local-admin.mjs",
     "test:integration": "node tests/admin-reactions.integration.mjs",
-    "test:notifications": "node tests/comment-notifications.integration.mjs"
+    "test:notifications": "node tests/comment-notifications.integration.mjs",
+    "deploy:preview": "npm run build && wrangler deploy",
+    "check:preview": "node scripts/check-preview.mjs"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^14.4.9",
     "@astrojs/markdown-satteri": "^0.4.10",
+    "@astrojs/react": "^7.1.0",
     "@astrojs/rss": "^4.0.18",
     "@astrojs/sitemap": "^3.7.2",
+    "@emdash-cms/cloudflare": "^1.6.0",
     "astro": "^7.4.13",
-    "jose": "^6.2.18"
+    "emdash": "^1.6.0",
+    "jose": "^6.2.18",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.8",
     "@cloudflare/workers-types": "^5.20261128.1",
+    "@emdash-cms/gutenberg-to-portable-text": "^1.6.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "marked": "^18.3.0",
     "sharp": "^0.35.6",
     "typescript": "^5.9.3",
     "wrangler": "^4.169.0",
     "yaml": "^2.9.1"
+  },
+  "emdash": {
+    "seed": "seed/structure.json"
   }
 }

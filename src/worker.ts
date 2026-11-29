@@ -1,0 +1,26 @@
+import handler,{createScheduledHandler,PluginBridge} from '@emdash-cms/cloudflare/worker'
+import {onRequest as comments} from '../functions/api/comments'
+import {onRequest as loves} from '../functions/api/loves'
+import {onRequest as adminApi} from '../functions/api/admin/[[path]]'
+import {authorizeAdmin} from '../server/admin-auth'
+export {PluginBridge}
+// Bridge the DOM and workerd stream declarations while preserving backpressure.
+function webStream(body:{getReader:()=>{read:()=>Promise<{done:boolean;value?:Uint8Array}>;cancel:(reason?:unknown)=>Promise<void>}}){const reader=body.getReader();return new ReadableStream<Uint8Array>({async pull(controller){const part=await reader.read();if(part.done)controller.close();else if(part.value)controller.enqueue(part.value)},cancel(reason){return reader.cancel(reason)}})}
+async function fetch(request:Request,env:Cloudflare.Env,ctx:ExecutionContext){
+ const url=new URL(request.url);const local=['localhost','127.0.0.1'].includes(url.hostname)
+ if(!local&&url.hostname!=='preview.riz.kim')return new Response('Not found',{status:404})
+ const path=url.pathname
+ if(!local&&(path.startsWith('/_emdash')||path==='/admin'||path.startsWith('/admin/')||path.startsWith('/api/admin'))&&!await authorizeAdmin(request,env))return new Response('Owner sign-in required.',{status:403,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}})
+ if(path.startsWith('/media/')){let key:string;try{key=decodeURIComponent(path.slice(7))}catch{return new Response(null,{status:400})};if(!key||key.includes('..')||key.includes('\0'))return new Response(null,{status:404});const object=await env.MEDIA.get(key);if(!object)return new Response(null,{status:404});const headers=new Headers();if(object.httpMetadata?.contentType)headers.set('Content-Type',object.httpMetadata.contentType);headers.set('etag',object.httpEtag);headers.set('Cache-Control','public, max-age=3600');headers.set('X-Content-Type-Options','nosniff');headers.set('Content-Security-Policy',"default-src 'none'; sandbox");return new Response(webStream(object.body),{headers})}
+ if(path.startsWith('/_emdash/admin/comments'))return Response.redirect(url.origin+'/admin/',302)
+ const fn=path==='/api/comments'?comments:path==='/api/loves'?loves:path.startsWith('/api/admin')?adminApi:null
+ let response:Response
+ if(fn){const context={request,env,params:{},data:{},functionPath:path,waitUntil:(p:Promise<unknown>)=>ctx.waitUntil(p),passThroughOnException:()=>{},next:()=>Promise.resolve(new Response(null,{status:404}))};const result=await fn(context as never);response=new Response(result.body?webStream(result.body):null,{status:result.status,headers:[...result.headers]})}else response=await (handler.fetch(request as Parameters<typeof handler.fetch>[0],env,ctx) as Promise<Response>)
+ const headers=new Headers(response.headers);headers.set('X-Robots-Tag','noindex, nofollow');headers.set('X-Content-Type-Options','nosniff');headers.set('Referrer-Policy','strict-origin-when-cross-origin');headers.set('Permissions-Policy','geolocation=(), microphone=(), camera=()')
+ if(path==='/admin'||path.startsWith('/admin/')||path.startsWith('/api/'))headers.set('Cache-Control','private, no-store')
+ if(path==='/admin'||path.startsWith('/admin/')){headers.set('X-Frame-Options','DENY');headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")}
+ const final=new Response(response.body,{status:response.status,statusText:response.statusText,headers})
+ if(path.startsWith('/_emdash/admin')&&headers.get('Content-Type')?.includes('text/html')){const themed=new HTMLRewriter().on('head',{element(el){el.append('<link rel="stylesheet" href="/cms-silver.css">',{html:true})}}).transform(final);return new Response(themed.body?webStream(themed.body):null,{status:themed.status,headers:[...themed.headers]})}
+ return final
+}
+export default {...handler,fetch,scheduled:createScheduledHandler()}

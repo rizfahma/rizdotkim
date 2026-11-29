@@ -5,7 +5,7 @@ import DitherArt from "@components/DitherArt.astro"
 import Icon from "@components/Icon.astro"
 import { publishedPosts } from "@lib/posts"
 import { formatDate } from "@lib/utils"
-const posts = await publishedPosts()
+const posts = await publishedPosts(Astro.cache)
 const latest = posts[0]
 ---
 <PageLayout title="Home" description="Rizqi Fahma’s personal blog. Writing about life, books, technology, and everything in between." home>

@@ -35,3 +35,8 @@ output/
 
 # Licensed reading webfonts are provisioned from the official CDN during build.
 public/fonts/Sentient-*.woff2
+
+# Isolated CMS local database and secrets
+*.sqlite
+*.sqlite-*
+.emdash/

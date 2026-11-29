@@ -1,3 +1,4 @@
+import {publishedPosts} from "@lib/posts"
 import rss from "@astrojs/rss"
 import { getCollection } from "astro:content"
 import { SITE } from "@consts"
@@ -7,7 +8,7 @@ type Context = {
 }
 
 export async function GET(context: Context) {
-	const posts = await getCollection("blog")
+	const posts = await publishedPosts()
   const projects = await getCollection("projects")
 
   const items = [...posts, ...projects].filter(item => !item.data.draft)

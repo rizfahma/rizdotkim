@@ -1,8 +1,8 @@
 ---
-import type { CollectionEntry } from "astro:content"
+import type { SiteEntry } from "@lib/posts"
 import { formatDate, readingTime } from "@lib/utils"
 import Icon from "@components/Icon.astro"
-interface Props { entry: CollectionEntry<"blog"> | CollectionEntry<"projects">; filterable?: boolean; heading?: "h2" | "h3" }
+interface Props { entry: SiteEntry; filterable?: boolean; heading?: "h2" | "h3" }
 const { entry, filterable = false, heading: Heading = "h3" } = Astro.props
 const { title, summary, date, tags } = entry.data
 const url = `/${entry.collection}/${entry.id}/`
