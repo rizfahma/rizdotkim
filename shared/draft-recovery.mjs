@@ -28,18 +28,25 @@ export function rizDraftComplete(payload,fields){
  return true
 }
 export function rizEditorDialogOpen(){return [...document.querySelectorAll('[role="dialog"],[role="alertdialog"]')].some(node=>node.getClientRects().length&&getComputedStyle(node).visibility!=='hidden')}
-export function rizAfterEditorDialogClosed(callback){
+export function rizDraftCreatePayload(payload,collection,owner){
+ const token=/^#local-draft=([a-f0-9-]{36})$/.exec(location.hash)?.[1]
+ Object.defineProperty(payload,'__rizRecovery',{value:{token,owner,collection,path:location.pathname},configurable:true})
+ return payload
+}
+export function rizAfterEditorDialogClosed(callback,variables){
+ const flow=variables?.__rizRecovery,active=()=>!flow||location.pathname===flow.path&&(!flow.token||location.hash==='#local-draft='+flow.token)
+ if(!active())return Promise.resolve()
  if(!rizEditorDialogOpen())return Promise.resolve(callback())
  const path=location.pathname
  return new Promise(resolve=>{let scheduled=false;const observer=new MutationObserver(check)
   function finish(run){observer.disconnect();window.removeEventListener('popstate',check);resolve(run?callback():undefined)}
-  function check(){if(location.pathname!==path){finish(false);return}if(!rizEditorDialogOpen()&&!scheduled){scheduled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{scheduled=false;if(!rizEditorDialogOpen())finish(location.pathname===path)}))}}
+  function check(){if(location.pathname!==path||!active()){finish(false);return}if(!rizEditorDialogOpen()&&!scheduled){scheduled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{scheduled=false;if(!rizEditorDialogOpen())finish(location.pathname===path&&active())}))}}
   observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-hidden','style','data-state']});window.addEventListener('popstate',check);check()
  })
 }
 export function rizDraftCreated(collection,locale,owner,result,variables){
  if(!owner||!result?.id)return
- try{const storage=window.localStorage,token=/^#local-draft=([a-f0-9-]{36})$/.exec(location.hash)?.[1]
+ try{const storage=window.localStorage,flow=variables?.__rizRecovery,token=flow?.owner===owner&&flow.collection===collection?flow.token:null
   const record=rizDraftList(storage,owner).find(r=>r.token===token&&r.collection===collection&&!r.entryId)
   if(record)rizDraftWrite(storage,{...record,entryId:result.id,locale:result.locale||locale||'en',serverPayload:variables,created:true,pending:true})
  }catch{/* The editor's visible recovery state reports storage failures. */}

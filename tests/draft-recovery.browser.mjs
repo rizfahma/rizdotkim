@@ -13,7 +13,7 @@ export default async function verifyDraftRecovery(page){
  async function newPage(){await page.goto(base+'/_emdash/admin/content/posts/new');await title().waitFor()}
  const idFromUrl=()=>new URL(page.url()).pathname.split('/').at(-1)
  try{
-  await newPage();await context.setOffline(true)
+  await discard();await newPage();await context.setOffline(true)
   const first='Offline writing before a title '+stamp
   await writing().fill(first);await localCopy(first)
   const resumeUrl=page.url();pass(resumeUrl.includes('#local-draft='),'New composition has a durable recovery address')
@@ -64,6 +64,14 @@ export default async function verifyDraftRecovery(page){
   pass(controls.every(b=>b.width>=44&&b.height>=44),'Mobile editor actions have at least 44px touch targets')
   pass(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Phone editor has no horizontal page overflow')
   await page.screenshot({path:'output/recovery-'+(await page.evaluate(()=>navigator.userAgent.includes('AppleWebKit')&&!navigator.userAgent.includes('Chrome')?'webkit':'chromium'))+'-mobile.png',animations:'disabled'})
+  let leaveRelease,leaveStarted;const leaveGate=new Promise(r=>leaveRelease=r),leaveBegin=new Promise(r=>leaveStarted=r)
+  await newPage();await page.route('**/_emdash/api/content/posts',async route=>{if(route.request().method()==='POST'){if(route.request().postData()?.includes('__rizRecovery'))throw Error('Recovery metadata sent to server');const response=await route.fetch();leaveStarted();await leaveGate;await route.fulfill({response})}else await route.continue()})
+  await writing().fill('First leaving draft '+stamp);await title().fill('Local first request navigation '+stamp);await leaveBegin;const firstToken=new URL(page.url()).hash.slice(13)
+  await page.getByRole('link',{name:'Back to Blog posts list',exact:true}).click();await page.getByRole('button',{name:'Leave',exact:true}).click();await page.waitForURL(/\/content\/posts$/);await page.locator('a[href$="/content/posts/new"]').click();await title().waitFor();await writing().fill('An independent untitled draft '+stamp);const independentUrl=page.url();leaveRelease()
+  await page.waitForFunction(token=>Object.keys(localStorage).some(k=>{try{return JSON.parse(localStorage[k])?.token===token&&JSON.parse(localStorage[k]).entryId}catch{return false}}),firstToken)
+  pass(page.url()===independentUrl,'A late first-save response never navigates a different editor')
+  pass(await page.evaluate(token=>Object.keys(localStorage).some(k=>{try{const r=JSON.parse(localStorage[k]);return r.token===token&&!r.entryId}catch{return false}}),new URL(independentUrl).hash.slice(13)),'Late creation links only its own recovery copy, without sending device metadata')
+  await page.unroute('**/_emdash/api/content/posts')
   return{checks,controls,userAgent:await page.evaluate(()=>navigator.userAgent)}
  }finally{await context.setOffline(false);await page.unroute('**/_emdash/api/content/posts');}
 }

@@ -34,7 +34,7 @@ The remaining native admin visuals belong to the installed CMS. The adapter is r
 
 ## Mobile recovery and image follow-up
 
-Mobile WebKit and Chromium at 393×852 passed 19 recovery checks: first-input and untitled writing, private automatic creation, document loss, offline recovery, denied saves, explicit conflict choice, preservation of both versions, first-save typing and image-picker handoff. These are browser-engine tests, not a physical iPhone Photos-app test. Formatting menus and Settings were clicked; a displaced pseudo-element Settings label was corrected after screenshot inspection. The seven primary formatting actions fit without scrolling, and advanced native commands remain in More.
+Mobile WebKit and Chromium at 393×852 passed 21 recovery checks: first-input and untitled writing, private automatic creation, document loss, offline recovery, denied saves, explicit conflict choice, preservation of both versions, first-save typing, image-picker handoff and navigation into a separate new draft. These are browser-engine tests, not a physical iPhone Photos-app test. Formatting menus and Settings were clicked; a displaced pseudo-element Settings label was corrected after screenshot inspection. The seven primary formatting actions fit without scrolling, and advanced native commands remain in More.
 
 Uploaded images already existed in R2. Public `/media/` sources now normalize to the native R2 image transformer, with no remote-source allowlist expansion. All seven production responsive renditions of Me and Me Flowers returned 200 image/webp. Inline images fit the reading column and supply the sharing preview when no explicit SEO image is chosen. Original post contents are untouched.
 

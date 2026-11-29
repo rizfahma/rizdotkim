@@ -71,6 +71,14 @@ For a scheduled change to an already live article, the current version remains l
 
 Comments and love records are stored separately. Trashing an article does not delete its conversation or loves. They become available with that same article identity when it is published again. Do not delete and recreate a post to rename its URL; a recreated post is a new identity.
 
+### Recover writing after switching apps
+
+The editor saves a device recovery copy while you type, before the first server save. Returning from Photos, reconnecting or signing in again retries syncing. An open image picker stays open even when the first draft finishes saving. Existing published posts save changes as drafts until you choose **Publish changes**.
+
+If writing is missing, open the dashboard on the same browser and device, then choose its entry under **Continue writing**. When another device has changed the server version, choose **Restore device copy** or **Keep server view**. Restoring retains a separate copy of the server version for review. Do not clear browser storage while unsynced writing remains; private browsing and device storage loss can remove device copies. Server-confirmed drafts remain in EmDash.
+
+For an editor tab opened before this update, save its current writing before reloading. The updated editor displays **Autosave on**. SEO settings remain separate: changing SEO on a live entry saves that metadata directly.
+
 ## URLs and permanent links
 
 The **Slug** in Settings is the final part of an entry's public address. Use short, descriptive lowercase words separated by hyphens, such as `notes-on-learning`. Avoid dates unless the date is part of the subject. Check the preview address shown with the slug before publishing.
@@ -211,7 +219,7 @@ The data has separate layers:
 
 | Layer | What it stores | Recovery responsibility |
 | --- | --- | --- |
-| GitHub repository | Theme, routes, editor adapter, configuration and this guide | Commit and push reviewed code; code history is not a live-content backup. |
+| GitHub repository | Theme, routes, editor adapter, configuration, guide and the published reading snapshot | Reviewed code on main; the public snapshot on codex/engagement-origin. Private CMS and engagement data need separate backups. |
 | CMS D1 database | Entries, drafts, revisions, SEO, menus, redirects, media metadata | Back up before schema changes or upgrades; retain Cloudflare recovery access. |
 | Engagement D1 database | Comments, private email/consent records, loves, moderation and notification state | Back up separately and keep exports private. |
 | R2 media bucket | Uploaded image files | Preserve files as well as database references. A D1 export alone cannot restore images. |
@@ -260,11 +268,3 @@ New layouts, custom route patterns, a different heading font, new topic choices,
 ### Source references
 
 This guide follows the installed EmDash behavior and the site's implementation. Search guidance is based on Google's [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide), [canonical URL guidance](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), [redirect documentation](https://developers.google.com/search/docs/crawling-indexing/301-redirects), and [Article structured data documentation](https://developers.google.com/search/docs/appearance/structured-data/article). The CMS's source and release information are in the [official EmDash repository](https://github.com/emdash-cms/emdash).
-
-### Recover writing after switching apps
-
-The editor saves a device recovery copy while you type, before the first server save. Returning from Photos, reconnecting or signing in again retries syncing. An open image picker stays open even when the first draft finishes saving. Existing published posts save changes as drafts until you choose **Publish changes**.
-
-If writing is missing, open the dashboard on the same browser and device, then choose its entry under **Continue writing**. When another device has changed the server version, choose **Restore device copy** or **Keep server view**. Restoring retains a separate copy of the server version for review. Do not clear browser storage while unsynced writing remains; private browsing and device storage loss can remove device copies. Server-confirmed drafts remain in EmDash.
-
-For an editor tab opened before this update, save its current writing before reloading. The updated editor displays **Autosave on**. SEO settings remain separate: changing SEO on a live entry saves that metadata directly.
