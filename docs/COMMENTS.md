@@ -105,3 +105,5 @@ Cloudflare references: [Pages D1 bindings](https://developers.cloudflare.com/pag
 
 
 The owner-admin release adds 43 isolated API checks and mobile browser moderation tests. Production verification confirmed real owner email-code sign-in, private list/filter loading, and session persistence after refresh. Admin aliases and API paths redirect to Access; the direct Pages hostname denies them. No real reader comment was changed during these checks. The production love persistence test was reversed, restoring its starting count.
+
+The notification release was tested through the real signed-in production admin. **Send test email** was accepted and its matching message was observed in the selected owner's Gmail Inbox. New pending-comment queueing, concurrent sending, failure/retry, and moderated-comment skipping were tested in isolated local D1 without sending real guest content during tests. The test email did not create a fake comment.
