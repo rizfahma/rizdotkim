@@ -1,0 +1,42 @@
+name: Sync public reading archive
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: public-reading-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: codex/engagement-origin
+          path: reading-archive
+          persist-credentials: true
+      - name: Fetch published content and reader assets
+        run: node scripts/sync-public-archive.mjs --output reading-archive/archive
+      - name: Commit only the public snapshot
+        working-directory: reading-archive
+        run: |
+          git add -- archive
+          if git diff --cached --quiet; then
+            echo 'Published archive already current.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Sync published blog archive'
+          git push origin HEAD:codex/engagement-origin

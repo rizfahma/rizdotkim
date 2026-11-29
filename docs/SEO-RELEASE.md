@@ -31,3 +31,11 @@ Checked type roles, line lengths, heading rhythm, table gutters, phone wrapping,
 Checked visible-by-default content, focus states, keyboard-reachable scroll regions, reduced motion inherited from the site, stable control positions and mobile touch size. No content is clipped by custom shapes or overlapping sections. Native settings panels and pointer controls were actually opened/clicked; guide anchors and the audit action were exercised. Compiled styling was checked because development-only inline CSS is blocked by the existing admin CSP. No production security policy was weakened to accommodate development tooling.
 
 The remaining native admin visuals belong to the installed CMS. The adapter is reversible/idempotent and fails closed on an unreviewed SDK version or source hash.
+
+## Mobile recovery and image follow-up
+
+Mobile WebKit and Chromium at 393×852 passed 19 recovery checks: first-input and untitled writing, private automatic creation, document loss, offline recovery, denied saves, explicit conflict choice, preservation of both versions, first-save typing and image-picker handoff. These are browser-engine tests, not a physical iPhone Photos-app test. Formatting menus and Settings were clicked; a displaced pseudo-element Settings label was corrected after screenshot inspection. The seven primary formatting actions fit without scrolling, and advanced native commands remain in More.
+
+Uploaded images already existed in R2. Public `/media/` sources now normalize to the native R2 image transformer, with no remote-source allowlist expansion. All seven production responsive renditions of Me and Me Flowers returned 200 image/webp. Inline images fit the reading column and supply the sharing preview when no explicit SEO image is chosen. Original post contents are untouched.
+
+Rechecked the design law against the final private controls: visible content, readable labels, actual centering, no edge clipping or overflow, 44px formatting and 48px publishing targets, stable hover position, existing silver states and no new decorative effects or reader JavaScript. Native CMS elements outside the changed scope keep their existing appearance. The static archive adds a short factual notice and read-only conversation/reaction snapshots, keeping the reader's typography and composition.

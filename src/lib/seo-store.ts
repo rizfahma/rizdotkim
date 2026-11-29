@@ -16,7 +16,7 @@ export async function publicSeoImage(value:unknown,origin:string):Promise<string
   }
   ref=ref.replace(/^\/_emdash\/api\/media\/file\//,'').replace(/^\/media\//,'')
   if(mediaId.test(ref)){
-   const row=await env.DB.prepare('SELECT storage_key FROM _emdash_media WHERE id=?').bind(ref).first<{storage_key:string}>()
+   const row=await env.DB.prepare('SELECT storage_key FROM media WHERE id=?').bind(ref).first<{storage_key:string}>()
    if(!row)return undefined
    ref=row.storage_key
   }

@@ -36,3 +36,36 @@ html[data-mode=light] .riz-page-section button .text-kumo-subtle,html[data-mode=
 .riz-owner-guide{padding:20px 22px;background:#fafaf9;border-radius:9px;color:#242424}.riz-owner-guide strong{font-size:17px}.riz-owner-guide p{max-width:65ch;margin:8px 0 12px;line-height:1.65;font-size:15px;color:#555550}.riz-owner-guide>div{display:flex;gap:12px 24px;flex-wrap:wrap}.riz-owner-guide a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:650;text-decoration:underline;text-underline-offset:4px}.riz-owner-guide a:focus-visible{outline:2px solid #444;outline-offset:4px}
 
 .riz-seo-notice{font-size:14px;line-height:1.65;color:#52524f;margin:0 0 16px}
+/* Writing first on phones: one action row, then an honest save status. */
+.riz-draft-status{padding:8px 16px;color:var(--color-kumo-subtle);font:13px/1.5 system-ui,sans-serif;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--color-kumo-elevated)}.riz-draft-status p{margin:0;flex:1;min-width:0;overflow-wrap:anywhere}.riz-draft-status[data-warning=true]{color:var(--color-kumo-default)}.riz-draft-options{display:flex;gap:8px;flex-wrap:wrap}.riz-draft-status button{font:600 13px/1.4 system-ui,sans-serif;padding:7px 12px;border-radius:6px;min-height:44px}.riz-device-drafts{padding:20px 22px;background:#fafaf9;border-radius:9px}.riz-device-drafts h2{font-size:19px;font-weight:700}.riz-device-drafts p{font-size:14px;line-height:1.65;margin:8px 0 16px}.riz-device-drafts ul{list-style:none;padding:0;margin:0}.riz-device-drafts li{margin:14px 0;display:flex;flex-direction:column;gap:4px}.riz-device-drafts a{font-size:16px;font-weight:650;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}.riz-device-drafts span{font-size:12px;color:#555550}
+@media(max-width:1023px){
+ [data-riz-writing-editor]{flex-wrap:nowrap!important;align-items:center;gap:8px!important;padding:8px 12px!important;min-width:0}
+ [data-riz-writing-editor]>div:has(>h1){display:none}
+ [data-riz-writing-editor]>a:first-child{flex:0 0 40px;min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+ [data-riz-writing-editor] [data-emdash-editor-actions]{display:grid!important;width:auto!important;flex:1;min-width:0;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px!important}
+ [data-riz-writing-editor] [data-emdash-editor-actions]:has([data-riz-save]:not([class~="max-sm:hidden"])){grid-template-columns:repeat(2,minmax(0,1fr))}
+ [data-riz-writing-editor] [data-emdash-editor-actions]>div,[data-riz-writing-editor] [data-emdash-editor-actions] fieldset{display:contents}
+ html[data-mode] [data-riz-writing-editor] [data-emdash-editor-actions] button,[data-riz-writing-editor] [data-emdash-editor-actions] a{min-height:48px;height:auto;min-width:0;padding:8px 9px;gap:6px;grid-column:auto!important;font-size:13px;line-height:1.25;white-space:normal}
+ [data-riz-writing-editor] [data-riz-unpublish],[data-riz-writing-editor] [data-riz-live-view]{display:none!important}
+ [data-riz-writing-editor] [data-emdash-editor-actions] svg{width:16px;height:16px;flex-shrink:0}
+ [data-riz-writing-editor] [data-emdash-editor-actions] span[class*="editor-bar"]{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;clip-path:none!important;white-space:normal!important}
+ [data-riz-writing-editor] button[aria-label="Show settings"]::after,[data-riz-writing-editor] button[aria-label="Hide settings"]::after{content:"Settings";font-size:13px}
+ .riz-draft-status{padding:6px 16px;font-size:12px;gap:8px}
+}
+.riz-draft-status:has(.riz-draft-options)>p{flex-basis:100%}
+@media(max-width:1023px){[data-riz-writing-editor] [data-emdash-editor-actions] :where(button,a){order:0!important}}
+.riz-device-drafts{background:var(--color-kumo-control,#fafaf9);color:var(--color-kumo-default,#242424)}.riz-device-drafts span{color:var(--color-kumo-subtle,#555550)}
+@media(max-width:1023px){
+ .riz-format-controls{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:4px;min-width:0}
+ html[data-mode] .riz-format-controls button{min-width:0;width:100%;height:44px;min-height:44px;padding:5px;display:inline-flex;align-items:center;justify-content:center;gap:2px}
+ .riz-format-controls .riz-format-more{font-size:12px!important}
+ .riz-format-popup{width:min(340px,calc(100vw - 32px));max-height:min(320px,50dvh);overflow-y:auto;padding:12px!important}
+ .riz-format-advanced{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+ html[data-mode] .riz-format-advanced button{width:44px;height:44px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:7px}
+}
+@media(max-width:359px){.riz-format-controls{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Kumo uses ::after as an expanded hit area. Reset its geometry before using
+   it as this one mobile label; otherwise the word sits above the button. */
+@media(max-width:1023px){
+ [data-riz-writing-editor] button:is([aria-label="Show settings"],[aria-label="Hide settings"])::after{position:static!important;inset:auto!important;display:block;width:auto;height:auto;margin:0;padding:0;transform:none;pointer-events:none;background:none;border:0;align-self:center}
+}

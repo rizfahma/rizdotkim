@@ -41,7 +41,7 @@ Open **Post details** to set:
 
 Open **Artwork** to choose the background image or switch it off. Leave the image empty to inherit the site's artwork. Body images and social sharing images are separate choices.
 
-Tap **Save draft** for the first save. Once the entry exists, edits autosave to its draft. Wait for the saved state, leave the editor, reopen the entry and check that the content persisted. Use **Preview** to check the page. Preview is an owner tool; do not send its private URL as the published article link.
+Autosave starts with your first input, including an untitled composition. A recovery copy stays on this device. Once required fields are complete, the editor creates a private server draft automatically after a short pause. Look for **Saved to server**, then leave and reopen the entry to check it. **Saved on this device** means changes still need to sync. Autosave never publishes. Use **Preview** to check the page. Preview is an owner tool; do not send its private URL as the published article link.
 
 Before publishing, open **Settings** and check the **Slug** and **SEO**. Then choose **Publish** and confirm. Open the public article URL to check the result, preferably in a private browser window. A saved draft is not proof of publication.
 
@@ -219,6 +219,16 @@ The data has separate layers:
 
 Use native content export where suitable, but do not assume a content export includes reaction data, all metadata or media bytes. A full restoration needs the correct matching layers. Ask for a verified full backup before an upgrade or a bulk cleanup. Do not restore preview over production, run a seed import over live content, or delete the retained Pages origin to tidy the account.
 
+### Published reading archive
+
+A GitHub workflow, **Sync public reading archive**, runs every six hours and can also run manually in the repository's Actions tab. It reads anonymous published content, public settings, SEO, menus, redirects, attached media, approved comments and aggregate love counts. It writes the public snapshot to the `archive/` folder on `codex/engagement-origin`. Cloudflare Pages builds that folder with `npm run build:archive` and serves it at [fahma.pages.dev](https://fahma.pages.dev). No CMS is needed to read those archived pages.
+
+The archive preserves its last successful snapshot when a sync fails. It is a reading fallback, not another editor: comments and loves are read-only snapshots, and their live actions link to riz.kim. Search, navigation, saved reading and copied links remain usable. Canonicals point to riz.kim and the mirror is marked noindex to avoid competing search copies. The manifest at `/_archive/manifest.json` shows its last successful sync.
+
+Publishing updates riz.kim immediately; the archive follows on the next successful scheduled run. [GitHub schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) can be delayed and public repositories can have scheduled workflows disabled after 60 days without repository activity. Check Actions periodically or run the workflow manually. This cannot guarantee permanent hosting if the GitHub or Cloudflare accounts are closed.
+
+Only published, public data belongs in this public repository. Drafts, device recovery copies, pending comments, commenter emails, newsletter consent, owner accounts and secrets are excluded. Trashing a post removes it from the next archive snapshot, but previous public Git commits retain old published versions. For confidential removal, contact the maintainer to handle repository history and existing deployments separately. The archive is not a full private database restoration backup.
+
 The retained Pages origin currently signs love cookies. Its signing key preserves returning readers' selections. Do not reset or copy that secret, disconnect the origin, or deploy the main EmDash build to it as a routine maintenance action.
 
 The focused editor is version-checked against EmDash 1.6.0. Avoid one-click core or plugin updates on production: test compatible package updates, schema changes, editor patches, saving, publishing and reaction behavior in preview first, then deploy deliberately. Do not install arbitrary plugins to reproduce every WordPress feature; each adds code, permissions and maintenance.
@@ -250,3 +260,11 @@ New layouts, custom route patterns, a different heading font, new topic choices,
 ### Source references
 
 This guide follows the installed EmDash behavior and the site's implementation. Search guidance is based on Google's [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide), [canonical URL guidance](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls), [redirect documentation](https://developers.google.com/search/docs/crawling-indexing/301-redirects), and [Article structured data documentation](https://developers.google.com/search/docs/appearance/structured-data/article). The CMS's source and release information are in the [official EmDash repository](https://github.com/emdash-cms/emdash).
+
+### Recover writing after switching apps
+
+The editor saves a device recovery copy while you type, before the first server save. Returning from Photos, reconnecting or signing in again retries syncing. An open image picker stays open even when the first draft finishes saving. Existing published posts save changes as drafts until you choose **Publish changes**.
+
+If writing is missing, open the dashboard on the same browser and device, then choose its entry under **Continue writing**. When another device has changed the server version, choose **Restore device copy** or **Keep server view**. Restoring retains a separate copy of the server version for review. Do not clear browser storage while unsynced writing remains; private browsing and device storage loss can remove device copies. Server-confirmed drafts remain in EmDash.
+
+For an editor tab opened before this update, save its current writing before reloading. The updated editor displays **Autosave on**. SEO settings remain separate: changing SEO on a live entry saves that metadata directly.

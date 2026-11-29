@@ -22,3 +22,5 @@ export function seoIssues(data:{title?:unknown;summary?:unknown;description?:unk
  if(Array.isArray(data.content)&&data.content.some(b=>b&&typeof b==='object'&&b.style==='h1'))issues.push('Use H2/H3 inside the body; the page already has its H1 title.')
  return issues
 }
+
+export function firstBodyImage(blocks:unknown):string|undefined{if(!Array.isArray(blocks))return undefined;for(const block of blocks){if(!block||typeof block!=='object')continue;if(block._type==='image'){const value=block.asset?.url||block.asset?._ref;if(typeof value==='string'&&value)return value}if(block._type==='gallery'){const image=firstBodyImage(block.images);if(image)return image}}return undefined}

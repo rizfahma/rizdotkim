@@ -9,7 +9,7 @@ import { SITE } from "@consts"
 import {siteSettings} from '@lib/site-content'
 import {homepageArtwork} from '@lib/artwork'
 import type {SeoData} from '@lib/seo'
-interface Props { title: string; description: string; home?: boolean;artwork?:unknown;showArtwork?:boolean;seo?:SeoData;article?:{title:string;date:Date} }
+interface Props { title: string; description: string; home?: boolean;artwork?:unknown;showArtwork?:boolean;seo?:SeoData;article?:{title:string;date:Date;image?:string} }
 const { title, description, home = false,artwork,showArtwork,seo,article } = Astro.props
 const settings=await siteSettings(Astro.cache)
 const background=homepageArtwork(artwork)||settings.artwork

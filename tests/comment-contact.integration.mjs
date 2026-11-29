@@ -11,7 +11,7 @@ const marker=randomUUID(),email=`reader-${marker}@example.test`
 const pass=(v,n)=>{assert(v,n);checks.push(n)}
 async function req(path,options={}){const r=await fetch(base+path,{...options,signal:AbortSignal.timeout(20000)});return{status:r.status,headers:r.headers,data:await r.json()}}
 const payload={post,name:'Local contact fixture',text:'A local-only contact privacy test.',email,token:marker}
-const submit=(data,origin=base)=>req('/api/comments',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':'198.51.100.155'},body:JSON.stringify(data)})
+const submit=(data,origin=base)=>req('/api/comments',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':'198.51.100.'+(Date.now()%200+1)},body:JSON.stringify(data)})
 function sql(query,success=true){const r=spawnSync('./node_modules/.bin/wrangler',['d1','execute','COMMENTS_DB','--local','--config','wrangler.jsonc','--command',query,'--json'],{encoding:'utf8'});assert.equal(r.status===0,success);return success?JSON.parse(r.stdout)[0].results:[]}
 const owner={'Cf-Access-Jwt-Assertion':fixture.valid}
 try{
@@ -31,7 +31,7 @@ try{
  const action={id:rows[0].id,action:'reply',expectedStatus:'pending',requestId:replyId,text:'Owner reply with no guest email.',approveParent:true}
  const headers={...owner,Origin:base,'Content-Type':'application/json','X-CSRF-Token':session.data.csrf}
  pass((await req('/api/admin/comments',{method:'POST',headers:{...headers,'X-CSRF-Token':'forged'},body:JSON.stringify(action)})).status===403,'Forged moderation CSRF rejected')
- pass((await req('/api/admin/comments',{method:'POST',headers,body:JSON.stringify(action)})).status===201,'Owner can approve and reply without a guest email')
+ const reply=await req('/api/admin/comments',{method:'POST',headers,body:JSON.stringify(action)});pass(reply.status===201,'Owner can approve and reply without a guest email: '+reply.status+' '+JSON.stringify(reply.data))
  const publicView=await req('/api/comments?post='+post),visible=publicView.data.comments
  pass(visible.some(c=>c.id===replyId&&c.is_author===1)&&visible.some(c=>c.id===rows[0].id),'Approved conversation and owner reply available publicly')
  pass(!JSON.stringify(publicView.data).includes(email)&&visible.every(c=>!('email'in c)&&!('newsletter_opt_in'in c)&&!('email_notice_version'in c)),'Public API never exposes private contact or consent fields')

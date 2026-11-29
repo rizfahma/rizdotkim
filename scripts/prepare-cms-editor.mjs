@@ -3,6 +3,8 @@ import path from 'node:path'
 import {createRequire} from 'node:module'
 import {createHash} from 'node:crypto'
 import {pageEditorGroups,pageEditorValue} from '../shared/page-editor.mjs'
+import * as draftRecovery from '../shared/draft-recovery.mjs'
+import * as editorToolbar from '../shared/editor-toolbar.mjs'
 const require=createRequire(import.meta.url),dist=path.dirname(require.resolve('@emdash-cms/admin'))
 const pkg=JSON.parse(await fs.readFile(path.join(dist,'../package.json'),'utf8'))
 if(pkg.version!=='1.6.0')throw Error('Review the focused editor adapter before upgrading @emdash-cms/admin '+pkg.version)
@@ -16,18 +18,39 @@ if(source.includes(start))for(const[from,to]of [
  ['const pinEditorBar = !isBelowLg || isViewing;','const pinEditorBar = !isBelowLg || isViewing || ["homepage", "posts"].includes(collection);'],
  ['"data-emdash-editor-bar": "",','"data-emdash-editor-bar": "",\n\t\t\t"data-riz-writing-editor": ["homepage", "posts"].includes(collection) ? "" : void 0,'],
 ])original=original.replace(to,from)
+if(source.includes(start))for(const[from,to]of [
+ ['rizOwnerGuide(),\n\t\t\t/* @__PURE__ */ jsx(CoreUpdateBanner, {}),','/* @__PURE__ */ jsx(CoreUpdateBanner, {}),'],
+ ['const pinEditorBar = !isBelowLg || isViewing || ["homepage", "posts", "experience", "projects", "legal", "site_settings"].includes(collection);','const pinEditorBar = !isBelowLg || isViewing;'],
+ ['"data-emdash-editor-bar": "",\n\t\t\t"data-riz-writing-editor": ["homepage", "posts", "experience", "projects", "legal", "site_settings"].includes(collection) ? "" : void 0,','"data-emdash-editor-bar": "",'],
+])original=original.replace(from,to)
+if(source.includes(start)&&!source.includes('rizAfterEditorDialogClosed'))original=original.replace('onSuccess: (result, variables) => {\n\t\t\trizDraftCreated(collection, pickerLocale, currentUser?.id, result, variables);','onSuccess: (result) => {')
 const edits=[
+ ['\n\t\t\t});\n\t\t},\n\t\tonError: (error) => {\n\t\t\ttoastManager.add({\n\t\t\t\ttitle: _t4({\n\t\t\t\t\tid: "+Ya+b9",','\n\t\t\t});\n\t\t\t});\n\t\t},\n\t\tonError: (error) => {\n\t\t\ttoastManager.add({\n\t\t\t\ttitle: _t4({\n\t\t\t\t\tid: "+Ya+b9",'],
+ ['const controls = /* @__PURE__ */ jsxs("div", {','const controls = rizFormatControls(/* @__PURE__ */ jsxs("div", {'],
+ ['\n\t});\n\treturn /* @__PURE__ */ jsxs(TooltipProvider, { children: [isDocument &&', '\n\t}));\n\treturn /* @__PURE__ */ jsxs(TooltipProvider, { children: [isDocument &&'],
+ ['const handleSave = React$1.useCallback((payload) => {\n\t\tcreateMutation.mutate(payload);\n\t}, [createMutation.mutate]);','const handleSave = React$1.useCallback((payload) => createMutation.mutateAsync(payload), [createMutation.mutateAsync]);'],
+ ['mutationFn: (data) => createContent(collection, {\n\t\t\t...data,\n\t\t\tlocale: pickerLocale\n\t\t}),\n\t\tonSuccess: (result) => {','mutationFn: (data) => createContent(collection, {\n\t\t\t...data,\n\t\t\tlocale: pickerLocale\n\t\t}),\n\t\tonSuccess: (result, variables) => {\n\t\t\trizDraftCreated(collection, pickerLocale, currentUser?.id, result, variables);\n\t\t\treturn rizAfterEditorDialogClosed(() => {\n\t\t\t\trizDraftCreated(collection, pickerLocale, currentUser?.id, result, variables);'],
+ ['React$1.useEffect(() => {\n\t\tif (room || isNew || !onAutosave || !item?.id || hasUnsupportedPortableTextMarks || isPublishing || readOnly || isViewing || fieldsLoading) return;',`const rizRecovery = rizUseDraftRecovery({collection,item,currentUser,entryLocale,fields,isNew,readOnly,isViewing,fieldsLoading,dataKey:currentData,dirty:isNew?hasUnsavedNewEntry:isDirty,blocked:isContentSaveBlocked||isPublishing||hasSaveConflict,invalid:hasInvalidUrls(formData)||Boolean(firstBlockIssue(formData)),serverError:Boolean(hasAutosaveError||saveError||hasSaveConflict),getPayload:createSavePayload,resetToken:itemResetToken,
+ onCreate:payload=>{if(hasInvalidUrls(payload.data)||firstBlockIssue(payload.data)||hasUnsupportedPortableTextMarks)return Promise.reject(new Error("Fix invalid fields before syncing"));return onSave?.(payload)},
+ restore:payload=>{setFormData(prev=>({...prev,...Object.fromEntries(Object.entries(payload.data).filter(([name])=>Object.hasOwn(fields,name)))}));setSlug(payload.slug||"");setSlugTouched(Boolean(payload.slug));if(payload.bylines)handleBylinesChange(payload.bylines);if(payload.references)setReferenceState(prev=>{const next={...prev};for(const[group,ids]of Object.entries(payload.references)){const before=prev[group]||{baseline:[],current:[],loading:false};next[group]={...before,current:ids.map(id=>before.current.find(row=>row.id===id)||{id})}}return next});setFieldGenerations(prev=>Object.fromEntries(Object.keys(fields).map(name=>[name,(prev[name]||0)+1])));editorGenerationRef.current++;markDirty()},
+ resume:()=>setRejectedAutosaveState(null),background:flushPendingAutosave
+ });
+ React$1.useEffect(() => {\n\t\tif (room || isNew || !onAutosave || !item?.id || hasUnsupportedPortableTextMarks || isPublishing || readOnly || isViewing || fieldsLoading) return;`],
+ ['rejectedAutosaveState,\n\t\thasSaveConflict,\n\t\troom','rejectedAutosaveState,\n\t\thasSaveConflict,\n\t\trizRecovery.resume,\n\t\troom'],
+ ['}), saveError && /* @__PURE__ */ jsx(EditorSaveError, {','}), rizDraftRecoveryNotice(rizRecovery), saveError && /* @__PURE__ */ jsx(EditorSaveError, {'],
+ ['const saveButton = /* @__PURE__ */ jsx(SaveButton, {\n\t\tannounce: false,','const saveButton = /* @__PURE__ */ jsx(SaveButton, {\n\t\t"data-riz-save": "",\n\t\tannounce: false,'],
+ ['href: liveViewUrl,\n\t\t\t\t\texternal: true,','href: liveViewUrl,\n\t\t\t\t\t"data-riz-live-view": "",\n\t\t\t\t\texternal: true,'],
  ['const urlPatternValid = !urlPattern || urlPattern.includes("{slug}") && !urlPatternSharesSegment;','const urlPatternValid = urlPattern === collection?.urlPattern || !urlPattern || urlPattern.includes("{slug}") && !urlPatternSharesSegment;'],
  ['value: urlPattern,\n\t\t\t\t\t\t\t\t\t\t\tonChange: (e) => setUrlPattern(e.target.value),','value: urlPattern,\n\t\t\t\t\t\t\t\t\t\t\treadOnly: !isNew && ["homepage","pages","posts","projects","legal","experience","site_settings"].includes(collection?.slug),\n\t\t\t\t\t\t\t\t\t\t\tdescription: !isNew ? "Theme route pattern. Change individual entry URLs in their Slug field; changing route patterns also requires code changes." : void 0,\n\t\t\t\t\t\t\t\t\t\t\tonChange: (e) => setUrlPattern(e.target.value),'],
  ['urlPattern && !urlPattern.includes("{slug}") && /* @__PURE__ */ jsx("p", {','urlPattern !== collection?.urlPattern && urlPattern && !urlPattern.includes("{slug}") && /* @__PURE__ */ jsx("p", {'],
  ['/* @__PURE__ */ jsx(SeoImageField, {\n\t\t\t\tseo,','React$1.createElement("p", {className:"riz-seo-notice"}, "SEO settings on a live entry save directly. They are separate from the body draft and its revisions."),\n\t\t\t/* @__PURE__ */ jsx(SeoImageField, {\n\t\t\t\tseo,'],
- ['/* @__PURE__ */ jsx(CoreUpdateBanner, {}),','rizOwnerGuide(),\n\t\t\t/* @__PURE__ */ jsx(CoreUpdateBanner, {}),'],
+ ['/* @__PURE__ */ jsx(CoreUpdateBanner, {}),','rizOwnerGuide(),\n\t\t\tReact$1.createElement(rizDeviceDrafts),\n\t\t\t/* @__PURE__ */ jsx(CoreUpdateBanner, {}),'],
  ['"data-settings-field": "slug",\n\t\tvalue: slug,','"data-settings-field": "slug",\n\t\treadOnly: rizFixedPermalink(collection,item?.slug),\n\t\tdescription: rizPermalinkHelp(collection,slug,item?.slug),\n\t\tvalue: slug,'],
  ['(fieldsLoading ? [] : Object.entries(fields)).map(([name, field]) => {','rizRenderPageEditorFields(collection, item, fieldsLoading ? {} : fields, formData, ([name, field]) => {'],
  ['value: formData[name],','value: pageEditorValue(collection, name, formData[name]),'],
  ['isDocumentTitle: name === documentTitleField,','isDocumentTitle: !["pages", "homepage", "experience", "site_settings"].includes(collection) && name === documentTitleField,'],
- ['const pinEditorBar = !isBelowLg || isViewing;','const pinEditorBar = !isBelowLg || isViewing || ["homepage", "posts", "experience", "projects", "legal", "site_settings"].includes(collection);'],
- ['"data-emdash-editor-bar": "",','"data-emdash-editor-bar": "",\n\t\t\t"data-riz-writing-editor": ["homepage", "posts", "experience", "projects", "legal", "site_settings"].includes(collection) ? "" : void 0,'],
+ ['const pinEditorBar = !isBelowLg || isViewing;','const pinEditorBar = !isBelowLg || isViewing || ["pages", "homepage", "posts", "experience", "projects", "legal", "site_settings"].includes(collection);'],
+ ['"data-emdash-editor-bar": "",','"data-emdash-editor-bar": "",\n\t\t\t"data-riz-writing-editor": ["pages", "homepage", "posts", "experience", "projects", "legal", "site_settings"].includes(collection) ? "" : void 0,'],
  ['icon: /* @__PURE__ */ jsx(GlobeSimpleX, {}),\n\t\t\tclassName: compact ? cn(compactBarButtonClassName, "max-sm:-order-1") : void 0,','icon: /* @__PURE__ */ jsx(GlobeSimpleX, {}),\n\t\t\t"data-riz-unpublish": "",\n\t\t\tclassName: compact ? cn(compactBarButtonClassName, "max-sm:-order-1") : void 0,'],
  ['onDocumentTitleExit: portableTextEditor ? focusDocumentBody : void 0,','onDocumentTitleExit: collection !== "pages" && portableTextEditor ? focusDocumentBody : void 0,'],
  ['onArrowUpAtStart: isDocumentBody && hasDocumentTitle ? focusDocumentTitle : void 0,','onArrowUpAtStart: collection !== "pages" && isDocumentBody && hasDocumentTitle ? focusDocumentTitle : void 0,'],
@@ -42,7 +65,7 @@ const hash=createHash('sha256').update(original).digest('hex')
 if(hash!=='65c22d484ac49b8a57918aff26c02bb6380922810e2e5c137153dc1ed2d9566c')throw Error('EmDash editor source changed; review the focused editor adapter before building.')
 let prepared=original
 for(const[from,to]of edits){if(prepared.split(from).length!==2)throw Error('Editor adapter anchor is missing or ambiguous: '+from.slice(0,90));prepared=prepared.replace(from,to)}
-prepared+='\n'+start+'\n'+pageEditorGroups.toString()+'\n'+pageEditorValue.toString()+'\n'+String.raw`
+prepared+='\n'+start+'\n'+pageEditorGroups.toString()+'\n'+pageEditorValue.toString()+'\n'+Object.values({...draftRecovery,...editorToolbar}).map(fn=>fn.toString()).join('\n')+'\n'+String.raw`
 function rizFixedPermalink(collection,slug){return ['homepage','site_settings','experience'].includes(collection)||(collection==='pages'&&['about','work','projects','blog','search','saved','404'].includes(slug))}
 function rizPermalinkHelp(collection,slug,original){
  const fixed=rizFixedPermalink(collection,original)

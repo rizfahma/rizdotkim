@@ -47,6 +47,8 @@
     "@emdash-cms/gutenberg-to-portable-text": "^1.6.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "cheerio": "^1.2.0",
+    "es-module-lexer": "^3.0.5",
     "marked": "^18.3.0",
     "sharp": "^0.35.6",
     "typescript": "^5.9.3",

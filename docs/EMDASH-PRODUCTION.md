@@ -10,7 +10,7 @@ Only `rixfahma@gmail.com` and `rizqifahma@gmail.com` may enter either owner inte
 
 ## Writing from a phone
 
-Open the writer, choose Blog posts, then create a Blog post. Enter Title, Summary and Post. Save draft, then use Publish and confirm Publish now when ready. Save alone leaves a draft private. Refresh to verify persistence. The settings control contains the slug and scheduling options. Individual article slugs can now be changed safely: publish the rename to create a permanent redirect, while comments, loves and bookmarks retain stable identities. See [the operating guide](BLOG-OPERATIONS.md).
+Open the writer, choose Blog posts, then create a Blog post. Enter Title, Summary and Post. The editor autosaves a private draft once required fields are complete, with device recovery from the first input. Check **Saved to server**, then use Publish and confirm Publish now when ready. Autosave leaves a draft private. Refresh to verify persistence. The settings control contains the slug and scheduling options. Individual article slugs can now be changed safely: publish the rename to create a permanent redirect, while comments, loves and bookmarks retain stable identities. See [the operating guide](BLOG-OPERATIONS.md).
 
 The CMS Comments link opens the existing moderation interface. Guest comments remain pending until approved. Owner replies appear under the original comment. Alerts retain the private notification Worker and the previously configured recipient; notification delivery is queued after durable comment storage and never blocks the reader's response.
 

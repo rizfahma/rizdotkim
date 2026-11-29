@@ -1,0 +1,13 @@
+---
+import {PTImage as ContentImage} from 'emdash/ui'
+import type {ComponentProps} from 'astro/types'
+type Props=ComponentProps<typeof ContentImage>
+const {node,...rest}=Astro.props
+// The reading column is narrower than a full viewport. Avoid the native
+// viewport-sized renditions for an inline article image.
+const original=node.displayWidth||node.width
+const width=original?Math.min(original,700):undefined
+const height=node.displayHeight||(node.displayWidth&&node.width&&node.height?node.height*node.displayWidth/node.width:node.height)
+const sized=width&&original&&width<original?{...node,displayWidth:width,...(height?{displayHeight:Math.round(height*width/original)}:{})}:node
+---
+<ContentImage {...rest} node={sized}/>

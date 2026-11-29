@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import {postIdentity,resolvePublishedPost} from '../shared/post-identity.ts'
+import {postIdentity,nativePostId,resolvePublishedPost} from '../shared/post-identity.ts'
 import legacy from '../shared/legacy-post-identities.json' with {type:'json'}
 import {seoMeta,canonicalUrl,indexable,jsonLd,seoIssues} from '../src/lib/seo.ts'
 const id='01M8KB7H74YFX50W83CJPNN34W',key=postIdentity(id)
 assert.equal(key,'p-'+id.toLowerCase())
-for(const[id,slug]of Object.entries(legacy))assert.equal(postIdentity(id),slug)
+for(const[id,slug]of Object.entries(legacy)){assert.equal(postIdentity(id),slug);assert.equal(postIdentity('legacy-'+slug),slug);assert.equal(nativePostId('legacy-'+slug),id)}
 const existing=Object.entries(legacy)[0]
 const rows=[{id,slug:'new-address'},{id:existing[0],slug:'renamed-legacy'}]
 const db={prepare(sql){return{bind(...args){return{async first(){return rows.find(r=>sql.includes('id IN')?args.includes(r.id):sql.includes('id=?')?r.id===args[0]:r.slug===args[0])||null}}}}}}

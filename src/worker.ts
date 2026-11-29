@@ -3,6 +3,7 @@ import {onRequest as comments} from '../functions/api/comments'
 import {onRequest as loves} from '../functions/api/loves'
 import {onRequest as adminApi} from '../functions/api/admin/[[path]]'
 import {authorizeAdmin} from '../server/admin-auth'
+import {ownedImageSource} from '../shared/media-source'
 export {PluginBridge}
 // Bridge the DOM and workerd stream declarations while preserving backpressure.
 function webStream(body:{getReader:()=>{read:()=>Promise<{done:boolean;value?:Uint8Array}>;cancel:(reason?:unknown)=>Promise<void>}}){const reader=body.getReader();return new ReadableStream<Uint8Array>({async pull(controller){const part=await reader.read();if(part.done)controller.close();else if(part.value)controller.enqueue(part.value)},cancel(reason){return reader.cancel(reason)}})}
@@ -11,6 +12,9 @@ async function fetch(request:Request,env:Cloudflare.Env,ctx:ExecutionContext){
  const siteHost=new URL(env.SITE_URL||'https://riz.kim').hostname
  if(!local&&url.hostname!==siteHost)return new Response('Not found',{status:404})
  const path=url.pathname
+ // EmDash's storage transformer recognizes its internal media path, while body
+ // images render public /media URLs. Normalize the source, never fetch it.
+ if(path==='/_image'&&['GET','HEAD'].includes(request.method)){const original=url.searchParams.get('href'),owned=ownedImageSource(original,url.origin,env.SITE_URL||url.origin);if(owned!==original&&owned){const transform=new URL(url);transform.searchParams.set('href',owned);request=new Request(transform,request)}}
  // Routes forward same-zone fetches to the retained Pages origin. Keep its signing key and cookies intact.
  if(url.hostname==='riz.kim'&&env.LOVES_BACKEND==='pages-origin'&&path==='/api/loves')return globalThis.fetch(request)
  if(!local&&(path.startsWith('/_emdash')||path==='/admin'||path.startsWith('/admin/')||path.startsWith('/api/admin'))&&!await authorizeAdmin(request,env))return new Response('Owner sign-in required.',{status:403,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}})

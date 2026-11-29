@@ -6,6 +6,7 @@ import source from '../../../../docs/BLOG-OPERATIONS.md?raw'
 import {contentList} from '@lib/site-content'
 import {seoRows} from '@lib/seo-store'
 import {seoIssues} from '@lib/seo'
+import {nativePostId} from '../../../../shared/post-identity'
 const renderer=new Renderer()
 renderer.heading=function({tokens,depth,text}){const id=text.toLowerCase().replace(/[^a-z0-9\s-]/g,'').trim().replace(/\s+/g,'-');return `<h${depth} id="${id}">${this.parser.parseInline(tokens)}</h${depth}>`}
 renderer.table=function(token){const label=token.header.map(c=>c.text).join(' / ').replace(/[^a-zA-Z0-9 /-]/g,'');return '<div class="guide-table" tabindex="0" role="region" aria-label="Reference: '+label+'">'+Renderer.prototype.table.call(this,token)+'</div>'}
@@ -17,7 +18,7 @@ if(checked){try{
  const collections=['homepage','pages','posts','projects','legal']
  const [lists,seo]=await Promise.all([Promise.all(collections.map(c=>contentList(c,Astro.cache))),seoRows()])
  lists.forEach((entries,i)=>entries.forEach(e=>{
-  const collection=collections[i],data=e.data as Record<string,unknown>,id=String(data.id)
+  const collection=collections[i],data=e.data as Record<string,unknown>,id=collection==='posts'?nativePostId(String(data.id)):String(data.id)
   const url=collection==='homepage'?'/':collection==='pages'?'/'+e.id+'/':'/'+(collection==='posts'?'blog':collection)+'/'+e.id+'/'
   const issues=seoIssues({...data,seo:seo.get(collection+':'+id)})
   if(collection==='pages'&&['saved','search','404'].includes(e.id))issues.push('Utility page: always excluded from indexing.')
