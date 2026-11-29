@@ -90,3 +90,14 @@ body .admin-filters button[aria-pressed=true]:hover,body .more-menu[open]>summar
 body .site-header>nav{gap:18px}body .site-header>nav>.saved-nav{margin-left:0}
 @media(max-width:600px){body .site-header>nav{gap:12px}body .site-header>nav>.saved-nav{display:none}}
 @media(max-width:360px){body .site-header>nav{gap:10px}}
+
+/* Keep the first phone frame composed without moving its browse action away from the copy. */
+@media(max-width:600px){.personal-hero{min-height:calc(100svh - 82px);justify-content:flex-start}.hero-art img{top:252px}}
+
+/* One quiet action row. Phone labels shorten without losing accessible names. */
+body .article-actions{flex-wrap:nowrap;justify-content:flex-start;gap:8px}
+body .article-actions :is(.button,.love-button){flex:0 0 auto;gap:9px;min-height:44px;height:44px;padding:11px 14px;white-space:nowrap}
+.article-actions .action-compact{display:none}
+.article-feedback:has(>span:not(:empty)){display:flex;gap:12px;flex-wrap:wrap;margin:-20px 0 28px;font-size:12px;color:#52525b}
+@media(max-width:600px){body .article-actions{gap:6px}body .article-actions :is(.button,.love-button){padding:10px 8px;gap:6px;font-size:12px}.article-actions .action-wide{display:none}.article-actions .action-compact{display:inline}.article-actions .icon{width:15px;height:15px}.article-actions .love-button{gap:5px}}
+@media(max-width:360px){body .article-actions{gap:5px}body .article-actions :is(.button,.love-button){padding-inline:5px;gap:5px}}

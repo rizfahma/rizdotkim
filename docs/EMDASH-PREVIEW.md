@@ -1,3 +1,5 @@
+> Historical preview trial record. Production has since adopted EmDash; see [EMDASH-PRODUCTION.md](EMDASH-PRODUCTION.md) for the current architecture and release procedure.
+
 # EmDash preview
 
 This branch is an isolated trial at https://preview.riz.kim. Production https://riz.kim remains the existing Astro Pages deployment. Do not merge or deploy this branch to the production Pages project.

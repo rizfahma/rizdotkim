@@ -1,0 +1,84 @@
+# Production EmDash
+
+Production reads and writes use `https://riz.kim`. The isolated preview remains at `https://preview.riz.kim`; its posts, reactions, comments and media no longer synchronize with production.
+
+- Write and publish: https://riz.kim/_emdash/admin/
+- Moderate and reply: https://riz.kim/admin/
+- Reader: https://riz.kim/
+
+Only `rixfahma@gmail.com` and `rizqifahma@gmail.com` may enter either owner interface. Cloudflare Access protects `/_emdash`, `/admin` and `/api/admin`, with email codes and eight-hour sessions. Server-side JWT verification independently checks the issuer, production audience, expiry and exact email allowlist. Existing SSO may avoid another code. CMS invites do not expand the edge or server allowlists.
+
+## Writing from a phone
+
+Open the writer, choose Blog posts, then create a Blog post. Enter Title, Summary and Post. Save draft, then use Publish and confirm Publish now when ready. Save alone leaves a draft private. Refresh to verify persistence. The settings control contains the slug and scheduling options. Keep an existing post's slug unchanged: comments and loves use its public slug as their key.
+
+The CMS Comments link opens the existing moderation interface. Guest comments remain pending until approved. Owner replies appear under the original comment. Alerts retain the private notification Worker and the previously configured recipient; notification delivery is queued after durable comment storage and never blocks the reader's response.
+
+## Resources and migration
+
+The main Worker is `rizdotkim`, on the `riz.kim/*` route. workers.dev and version preview URLs are disabled. Astro renders public HTML without React islands; React is limited to the private CMS. Public legal and project pages are also cached HTML responses so navigation changes can invalidate them. EmDash cache hints and Astro's Cloudflare provider invalidate public post, collection, RSS, search and sitemap responses after publishing or trashing.
+
+| Binding | Production resource | Purpose |
+| --- | --- | --- |
+| DB | D1 `rizdotkim-cms` | EmDash posts, history and settings |
+| COMMENTS_DB | D1 `rizdotkim-comments` | Existing live guest comments, moderation audit, loves and votes |
+| MEDIA | R2 `rizdotkim-media` | Uploaded CMS media |
+| SESSION | KV `rizdotkim-sessions` | Runtime sessions |
+| COMMENT_NOTIFICATIONS | Worker `rizdotkim-comment-notifications` | Private email dispatch |
+
+The fresh preview snapshot contained 58 published posts and no media. All post rows, including history-related identities and the recoverable preview test in Trash, were copied to the separate production CMS database. A complete-post SHA-256 comparison matched before launch. The site URL was changed to production, and D1 read replication enabled. The live engagement database was never replaced, imported over, or cleared. Private migration snapshots and backups are ignored in `output/`.
+
+### Existing reaction identity
+
+The original Pages LOVE_SECRET is deliberately retained where it already exists. Only `/api/loves` forwards through `globalThis.fetch(request)` to the underlying `fahma` Pages origin. Cloudflare Worker Routes bypass themselves on same-zone fetch, so this does not recurse. The request keeps its original host, cookies and Origin. New post validation on that backend uses the production CMS DB, so posts published from a phone can receive loves immediately. Both runtimes use the same live engagement DB.
+
+The Pages production source branch is `codex/engagement-origin`, commit `c359cf4` at migration. Its production and preview automatic Git builds are disabled. Never deploy the main EmDash branch to this Pages project. The reaction origin's secrets remain unchanged, preventing returning readers from losing their selected hearts or counting twice.
+
+## Code releases
+
+Use Node >=22.23.4 (on this machine `/opt/homebrew/opt/node@26/bin`), then:
+
+```
+npm ci
+npm run deploy:production
+npm run check:preview -- https://riz.kim
+```
+
+The production command runs Astro checks, API and notification type checks, build assertions and Wrangler deployment. Root `wrangler.jsonc` is production; `wrangler.preview.jsonc` is the isolated trial. `npm run deploy:preview` selects it explicitly. Do not reuse production secrets or engagement bindings for preview. Neither command applies database migrations or resets content. EmDash handles its own CMS schema; `migrations/` belongs only to engagement.
+
+The older Pages-only local commands and tests in repository history are not the EmDash runtime. Use `npm run dev`, a local CMS snapshot/seed and local engagement migrations when developing this branch. Local JWT fixtures and dummy Turnstile acceptance are restricted to loopback and must never be uploaded as production secrets.
+
+## Recovery
+
+Worker code can be rolled back to a prior tested Worker version without changing D1 or R2. For an emergency return to the legacy reader, remove only the `riz.kim/*` Worker route in the zone. The existing Pages custom domain remains behind it. This restores the legacy static posts and preserves comments, loves and signer; posts created after migration remain safe in the CMS DB but will not appear on that older static reader. Do not delete the CMS database or replay an old engagement snapshot during rollback.
+
+Retain the private migration snapshots securely. Cloudflare D1 recovery and R2 storage remain the underlying recovery mechanisms; this release does not establish a new recurring backup schedule. Before a schema upgrade, snapshot the current CMS and engagement stores independently. D1's full export rejects FTS virtual tables, so use a table-aware export for the CMS rather than disabling its search indexes.
+
+## Artwork
+
+The home hero uses an original epic peony engraving, generated with the built-in image tool and exported to a transparent 480px WebP of 44,668 bytes. The dithered image stays behind the text, within the hero. It has no JavaScript drawing, animation runtime or external request. The approved silver controls, display type and reading type are retained. See [ARTWORK.md](ARTWORK.md) for the prompt and technical export.
+
+## Navigation and article actions
+
+EmDash Menus contains `primary` (Primary navigation), `more` (More options), `footer` (Footer links) and `legal` (Legal links). These are wired into the actual header and footer with native menu cache hints. Edit labels, URLs and ordering there; saving invalidates cached pages. The header shows two primary links to preserve phone space. Further primary links and child links appear in More, along with the More menu's own entries. Essential search and saved-list controls remain in the theme.
+
+For a new empty environment, `node scripts/prepare-navigation.mjs` prepares `output/navigation-bootstrap.sql`. Review it, then apply it explicitly to the CMS DB and named configuration. It inserts only missing named menus and never overwrites existing owner menus. Do not apply it to COMMENTS_DB.
+
+Comment, copy-link and love controls share one article action row. Phone labels shorten to Comment / Copy link / Love while keeping complete accessible names and 44px touch targets. Feedback appears below the row. The CMS Comments link performs a full navigation to the existing guest moderation screen rather than entering EmDash's separate unused comment storage.
+
+## Release verification, 29 November 2026
+
+Deployed production Worker version `8afbdac0-d588-47fe-87e0-2f4247af20a3` and isolated preview version `972d64b0-85cc-4b55-9a62-c18dc1d0a181`. The retained Pages reaction origin is deployment `947161db`, from `codex/engagement-origin`.
+
+- Astro checks, standalone API types, notification Worker types, production build assertions and preview build assertions passed. The full npm dependency audit reported zero vulnerabilities.
+- Both deployed domains passed all 58 original article routes, one H1 and no reader React islands, search-index coverage, canonical RSS URLs, missing-post 404s and anonymous private-route rejection. Production also passed the dynamic legal/project routes.
+- The final production comparison preserved all 59 source CMS post rows exactly, including the old recoverable preview test. SHA-256: `2faa6ead36aa65fab402d14958d5d1078e9a03041fc23bcd522b33e8e28abd9c`. There are 58 published posts. The new production verification post is in recoverable Trash.
+- Real owner production sign-in succeeded. In Brave with iPhone 16, 393×852 and Fast 4G emulation, a new draft was saved, refreshed and reopened with its title, summary and body intact. An anonymous request returned 404. Publishing returned 200 with the saved text; a primed homepage changed from 58 to 59, and search and sitemap included the post. After Trash, the public post returned 404 and homepage/search/RSS/sitemap returned to the original set. These are device-emulation checks, not a physical-phone test.
+- Found and fixed missing RSS collection cache hints. Primed RSS and sitemap responses now invalidate with content changes.
+- Before/after cutover hashes matched for comments, love counts, votes and moderation audit. A real browser retained its pre-migration signed love after cutover. The new CMS post accepted a love; only the test browser's added votes were removed afterward. No engagement snapshot was replayed into the live database.
+- The four persisted menus contain 2 primary, 5 more, 4 footer and 2 legal items. A real owner changed the RSS footer label in the CMS; the anonymous site displayed it. Restoring the original label immediately refreshed the primed homepage cache. The restored label was verified on home, article and legal pages.
+- The actual CMS Comments click now opens `/admin/` and recognizes the signed-in owner. The deployed moderator reports email alerts enabled. This release did not send another test email or claim a new inbox-delivery check.
+- Real browser article actions align on one row with equal 44px heights at 1440, 393 and 320px. Copy feedback, comment jump, command search and the owner menu links work. No horizontal overflow was found at those widths; hero button and SVG centers match and hover does not move the button.
+- Fresh Axe scans of home, archive and an article reported zero WCAG A/AA/2.1 AA violations. With JavaScript disabled, all 58 archive entries, the article body and the native More menu remained usable. These checks do not constitute accessibility certification.
+
+Private raw snapshots, browser evidence, billing research and local test credentials remain ignored in `output/`; none belongs in the repository. Financial account details are not part of these deployment notes.

@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "rizdotkim-emdash-preview",
+  "name": "rizdotkim",
   "main": "src/worker.ts",
   "compatibility_date": "2026-11-29",
   "compatibility_flags": [
@@ -10,8 +10,8 @@
   "preview_urls": false,
   "routes": [
     {
-      "pattern": "preview.riz.kim",
-      "custom_domain": true
+      "pattern": "riz.kim/*",
+      "zone_name": "riz.kim"
     }
   ],
   "assets": {
@@ -28,32 +28,34 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "rizdotkim-emdash-preview",
-      "database_id": "73461f2c-e028-4c61-b929-6d7b4db994f0"
+      "database_name": "rizdotkim-cms",
+      "database_id": "06bf0574-8080-4eab-b794-cf61329757be"
     },
     {
       "binding": "COMMENTS_DB",
-      "database_name": "rizdotkim-engagement-preview",
-      "database_id": "255d69b4-7388-467c-bc17-f55b66e4b6f4",
+      "database_name": "rizdotkim-comments",
+      "database_id": "6225bca2-fbeb-4b40-b02a-8bb400225d2a",
       "migrations_dir": "migrations"
     }
   ],
   "r2_buckets": [
     {
       "binding": "MEDIA",
-      "bucket_name": "rizdotkim-emdash-preview-media"
+      "bucket_name": "rizdotkim-media"
     }
   ],
   "kv_namespaces": [
     {
       "binding": "SESSION",
-      "id": "0bae04fe4ad04418bbc8ab87909c2cbc"
+      "id": "a1152a4e6fc541ad8ac27e945a251261"
     }
   ],
   "vars": {
-    "TURNSTILE_SITE_KEY": "0x4AAAAAAGYB9v7jE3cZO-FS",
+    "SITE_URL": "https://riz.kim",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGXeDVBsxoC6SXSL",
     "ACCESS_TEAM_DOMAIN": "https://helloheaven.cloudflareaccess.com",
-    "ACCESS_AUD": "2a50f18806b47f42ffa74e0c0a727fb7e01f8ff4c9d5cb8088322a5983aff0ff"
+    "ACCESS_AUD": "e0d35ec7e467b2a4877272877ad0f75c524ca65ef564909f27f22d15a233082b",
+    "LOVES_BACKEND": "pages-origin"
   },
   "triggers": {
     "crons": [
@@ -63,5 +65,11 @@
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1
-  }
+  },
+  "services": [
+    {
+      "binding": "COMMENT_NOTIFICATIONS",
+      "service": "rizdotkim-comment-notifications"
+    }
+  ]
 }

@@ -1,0 +1,68 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "rizdotkim-emdash-preview",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-29",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "preview.riz.kim",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/admin",
+      "/admin/*",
+      "/api/*",
+      "/_emdash/*",
+      "/media/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "rizdotkim-emdash-preview",
+      "database_id": "73461f2c-e028-4c61-b929-6d7b4db994f0"
+    },
+    {
+      "binding": "COMMENTS_DB",
+      "database_name": "rizdotkim-engagement-preview",
+      "database_id": "255d69b4-7388-467c-bc17-f55b66e4b6f4",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "rizdotkim-emdash-preview-media"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "SESSION",
+      "id": "0bae04fe4ad04418bbc8ab87909c2cbc"
+    }
+  ],
+  "vars": {
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGYB9v7jE3cZO-FS",
+    "ACCESS_TEAM_DOMAIN": "https://helloheaven.cloudflareaccess.com",
+    "ACCESS_AUD": "2a50f18806b47f42ffa74e0c0a727fb7e01f8ff4c9d5cb8088322a5983aff0ff",
+    "SITE_URL": "https://preview.riz.kim"
+  },
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
+}

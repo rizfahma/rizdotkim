@@ -2,7 +2,6 @@
 import PageLayout from "@layouts/PageLayout.astro"
 import ArticleTopLayout from "@layouts/ArticleTopLayout.astro"
 import ArticleBottomLayout from "@layouts/ArticleBottomLayout.astro"
-import Icon from "@components/Icon.astro"
 import ReadingTools from "@components/ReadingTools.astro"
 import PostComments from "@components/PostComments.astro"
 import { blogPost } from "@lib/posts"
@@ -11,7 +10,7 @@ if(!post)return Astro.rewrite('/404')
 ---
 <PageLayout title={post.data.title} description={post.data.summary}>
   <progress class="reading-progress" max="100" value="0" aria-label="Reading progress"></progress>
-  <div class="reading-width article-page"><ArticleTopLayout entry={post} /><ReadingTools /><div class="article-love"><button class="love-button" type="button" data-love-post={post.id} aria-label="Love this post" aria-pressed="false" hidden><Icon name="heart" /><span>Enjoyed this post?</span><span data-love-count></span></button><span class="love-feedback" data-love-feedback role="status"></span></div><ArticleBottomLayout entry={post} />
+  <div class="reading-width article-page"><ArticleTopLayout entry={post} /><ReadingTools post={post.id} /><ArticleBottomLayout entry={post} />
     {post.data.tags.length > 0 && <nav class="article-tags" aria-label="Explore these topics"><span>Filed under</span>{post.data.tags.map(tag => <a href={`/blog/?tag=${encodeURIComponent(tag)}`}>{tag}</a>)}</nav>}
     <section class="comments-section" id="comments" aria-labelledby="comments-title"><h2 id="comments-title">Comments</h2><p>Join the conversation. Guest comments are welcome.</p><PostComments post={post.id} /></section>
   </div>

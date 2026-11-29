@@ -1,4 +1,6 @@
 ---
+import {siteMenu,flattenMenu} from "@lib/navigation"
 import Icon from "@components/Icon.astro"
+const [footer,legal]=await Promise.all([siteMenu("footer",Astro.cache),siteMenu("legal",Astro.cache)])
 ---
-<footer class="site-footer"><div class="footer-person"><a href="/about/">Rizqi Fahma</a><p>Still curious. Still writing.</p></div><div class="footer-links"><a href="/rss.xml"><Icon name="rss" />RSS</a><a href="https://www.linkedin.com/in/rizqifahma/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://twitter.com/rizfahma" target="_blank" rel="noopener noreferrer">X / Twitter</a><a href="https://t.me/rizdotkimbot" target="_blank" rel="noopener noreferrer">Telegram</a></div><div class="footer-small"><span>© {new Date().getFullYear()} Rizqi Fahma</span><a href="/legal/privacy/">Privacy</a><a href="/legal/terms/">Terms</a><a href="#top" class="back-to-top" aria-label="Back to top"><Icon name="arrow-up" /></a></div></footer>
+<footer class="site-footer"><div class="footer-person"><a href="/about/">Rizqi Fahma</a><p>Still curious. Still writing.</p></div><div class="footer-links">{flattenMenu(footer).map(item=><a href={item.url} target={item.target} rel={item.target==='_blank'?'noopener noreferrer':undefined}>{item.url==='/rss.xml'&&<Icon name="rss" />}{item.label}</a>)}</div><div class="footer-small"><span>© {new Date().getFullYear()} Rizqi Fahma</span>{flattenMenu(legal).map(item=><a href={item.url}>{item.label}</a>)}<a href="#top" class="back-to-top" aria-label="Back to top"><Icon name="arrow-up" /></a></div></footer>

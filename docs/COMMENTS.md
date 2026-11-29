@@ -1,6 +1,6 @@
 # Guest comments
 
-Comments use the existing Cloudflare platform rather than requiring readers to join GitHub or creating a separate comment-provider account. Astro still prebuilds every reading page. Only comment, love, and protected admin routes invoke Pages Functions.
+Comments use the existing Cloudflare platform rather than requiring readers to join GitHub or creating a separate comment-provider account. The production EmDash Worker retains these handlers and the same live engagement database. Public pages use content-aware caching. Only loves forward to the retained Pages origin so existing signed visitor cookies keep working. See [EMDASH-PRODUCTION.md](EMDASH-PRODUCTION.md).
 
 ## Reader experience
 

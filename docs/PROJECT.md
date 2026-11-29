@@ -2,16 +2,18 @@
 
 The starting checkout was compared with the GitHub repository in Brave at commit `1b30225`. Cloudflare’s existing project `fahma` was confirmed to serve `riz.kim` and `fahma.pages.dev`.
 
+See [EMDASH-PRODUCTION.md](EMDASH-PRODUCTION.md) for current publishing, bindings, deployment and rollback. The original checkout observations above describe the pre-migration baseline.
+
 ## Stack
 
-- Astro 7.4.13, TypeScript, and Astro-managed Vite build static HTML. There is no Astro SSR adapter on the reading path.
+- Astro 7.4.13, TypeScript, Vite and the Cloudflare adapter render cached public HTML on the `rizdotkim` Worker. EmDash 1.6.0 stores published posts in a dedicated D1 database; React is limited to the private editor.
 - `src/content.config.ts` defines filesystem Content Layer collections with Zod validation. Explicit IDs retain the existing article paths.
 - Sätteri renders Markdown. A build-time plugin lazy-loads remote frames and makes imported Markdown H1s into section headings beneath the page title.
 - CSS is authored directly. Native buttons, inputs, selects, and disclosures provide the UI foundation. A small shared SVG sprite supplies icons.
 - JetBrains Mono Latin subsets are self-hosted for headings and actual code, with the original OFL license retained. Sentient is self-hosted, unmodified under its bundled Fontshare license, for article prose. System text remains in navigation and controls.
 - The site no longer needs Solid hydration, Fuse, Tailwind, external font stylesheets, or `astro-compress`.
-- RSS and sitemap generation use `@astrojs/rss` and `@astrojs/sitemap`, with `https://riz.kim` as the canonical domain.
-- A separate Cloudflare Pages Function at `/api/comments` handles moderated guest comments using D1 and Turnstile. Only that route invokes the Function.
+- RSS uses `@astrojs/rss`; CMS-aware sitemap endpoints share published-content cache hints, with `https://riz.kim` as the canonical domain.
+- The main Worker dispatches `/api/comments` and protected moderation routes to the existing D1/Turnstile handlers. `/api/loves` retains the Pages origin to preserve signed visitor identity.
 - Wrangler 4.169.0 and generated binding types support local integration, schema migrations, and release configuration.
 
 ## Content
@@ -28,7 +30,7 @@ The privacy page was updated to describe guest comments, moderation, browser-loc
 | --- | --- |
 | `/` | Personal hero, newest entry, recent writing |
 | `/blog/` | Searchable/filterable archive with 12-entry pagination |
-| `/blog/<id>/` | Static article, copy link, previous/next/random entries, guest comments |
+| `/blog/<id>/` | Cached CMS article, copy link, previous/next/random entries, guest comments |
 | `/search/` | Published title/summary/topic search |
 | `/saved/` | Browser-local reading list |
 | `/about/`, `/work/` | Personal introduction and employment content |

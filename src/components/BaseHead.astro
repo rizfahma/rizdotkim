@@ -4,7 +4,7 @@ const { title, description, image = "/open-graph.jpg" } = Astro.props
 const articleFont = /^\/(blog|projects|legal)\/.+/.test(Astro.url.pathname)
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 ---
-<meta name="robots" content="noindex,nofollow" /><meta charset="utf-8" />
+{(Astro.site?.hostname!=='riz.kim'||Astro.url.pathname.startsWith('/saved'))&&<meta name="robots" content="noindex,nofollow" />}<meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#ffffff" />

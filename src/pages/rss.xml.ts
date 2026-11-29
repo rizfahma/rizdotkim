@@ -3,12 +3,10 @@ import rss from "@astrojs/rss"
 import { getCollection } from "astro:content"
 import { SITE } from "@consts"
 
-type Context = {
-  site: string
-}
+type Context = import('astro').APIContext
 
 export async function GET(context: Context) {
-	const posts = await publishedPosts()
+	const posts = await publishedPosts(context.cache)
   const projects = await getCollection("projects")
 
   const items = [...posts, ...projects].filter(item => !item.data.draft)
@@ -18,7 +16,7 @@ export async function GET(context: Context) {
   return rss({
     title: SITE.TITLE,
     description: SITE.DESCRIPTION,
-    site: context.site,
+    site: context.site!,
     items: items.map((item) => ({
       title: item.data.title,
       description: item.data.summary,
