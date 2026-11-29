@@ -137,7 +137,7 @@ There are three separate image roles:
 
 1. **Background artwork** is decorative. It sits behind the layout and is not a featured content image. Keep lettering and essential information out of it.
 2. **Body images** illustrate the article. Give informative images meaningful alt text, sensible dimensions and an optional useful caption. Avoid uploading huge camera originals when a compressed image is sufficient.
-3. **SEO → OG Image** is the social sharing preview. Choose a clear landscape image that still works when cropped. If empty, the theme uses the site's existing social preview image. Setting it does not place it inside the article body.
+3. **SEO → OG Image** is the social sharing preview. Choose a clear landscape image that still works when cropped. If empty, a blog post uses its first body image, then the site's social preview as a fallback. Other pages use the site preview. Setting it does not place it inside the article body.
 
 Uploaded images are publicly readable once their public URL is known. Do not upload private documents or credentials to a public blog media library. Removing an image from a post does not necessarily remove the file from Media. Before deleting a file, check articles, artwork, legal pages and SEO previews that may reference it; media deletion is not a substitute for editing references.
 
