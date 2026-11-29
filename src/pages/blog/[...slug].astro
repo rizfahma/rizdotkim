@@ -10,8 +10,9 @@ if(!post)return Astro.rewrite('/404')
 ---
 <PageLayout title={post.data.title} description={post.data.summary}>
   <progress class="reading-progress" max="100" value="0" aria-label="Reading progress"></progress>
-  <div class="reading-width article-page"><ArticleTopLayout entry={post} /><ReadingTools post={post.id} /><ArticleBottomLayout entry={post} />
+  <div class="reading-width article-page"><ArticleTopLayout entry={post} /><ArticleBottomLayout entry={post} />
     {post.data.tags.length > 0 && <nav class="article-tags" aria-label="Explore these topics"><span>Filed under</span>{post.data.tags.map(tag => <a href={`/blog/?tag=${encodeURIComponent(tag)}`}>{tag}</a>)}</nav>}
     <section class="comments-section" id="comments" aria-labelledby="comments-title"><h2 id="comments-title">Comments</h2><p>Join the conversation. Guest comments are welcome.</p><PostComments post={post.id} /></section>
   </div>
+  <ReadingTools post={post.id} />
 </PageLayout>

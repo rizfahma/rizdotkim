@@ -10,13 +10,14 @@ const { post } = Astro.props
   <form class="comment-form" data-comment-form hidden>
     <div class="reply-context" data-reply-context hidden><span data-reply-label></span><button class="icon-button" type="button" data-cancel-reply aria-label="Cancel reply"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close" /></svg></button></div>
     <div class="form-field"><label for="comment-name">Name</label><input id="comment-name" name="name" autocomplete="name" maxlength="80" required placeholder="Your name" /></div>
+    <div class="form-field"><label for="comment-email">Email <span class="comment-note">(private, required)</span></label><input id="comment-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="you@example.com" aria-describedby="comment-email-note" /><p class="comment-note" id="comment-email-note">Your email is saved privately with your comment. It is never shown publicly.</p></div>
     <div class="form-field"><label for="comment-text">Comment</label><textarea id="comment-text" name="text" rows="4" maxlength="2000" required placeholder="Add to the conversation..."></textarea><span class="comment-note" data-comment-characters>0 / 2,000</span></div>
     <div class="honeypot" aria-hidden="true"><label for="comment-website">Leave this empty</label><input id="comment-website" name="website" tabindex="-1" autocomplete="off" /></div>
     <div class="turnstile-host" data-turnstile></div>
-    <div class="comment-form-footer"><p>Your name and comment will be public after review. No account or email needed.</p><button class="button button-primary" type="submit">Post comment</button></div>
+    <label class="newsletter-choice"><input type="checkbox" name="newsletter" value="yes" /><span>Email me future posts if a newsletter becomes available. Optional; no newsletter is sent when you comment.</span></label>
+    <div class="comment-form-footer"><p>Your name and comment will be public after review. Your email stays private. No account needed.</p><button class="button button-primary" type="submit">Post comment</button></div>
   </form>
   <p class="comment-status" data-submit-status role="status" aria-live="polite"></p>
-  <p class="comment-note">Looking for an earlier conversation? <a href="https://github.com/rizfahma/rizdotkim/discussions" target="_blank" rel="noopener noreferrer">GitHub discussions</a> are still available.</p>
   <noscript><style is:inline>[data-comments-status]{display:none}</style><p class="comment-note">Comments need JavaScript for spam protection. The article above is fully available without it.</p></noscript>
 </div>
 <script src="../scripts/comments.ts"></script>

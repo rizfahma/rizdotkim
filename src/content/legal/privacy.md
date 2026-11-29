@@ -7,7 +7,9 @@ This is Rizqi Fahma’s personal blog. You can read its articles without creatin
 
 ## Comments
 
-To leave a guest comment, you provide a name and the text you want to publish. No email address or account is required. Your name, comment, submission time, and any reply relationship are stored in Cloudflare D1. Comments are reviewed before publication. Approved names and comments are visible to other readers; pending and rejected comments are not returned by the public comment API.
+To leave a guest comment, you provide a name, email address and the text you want to publish. No account is required. Your name, private email, comment, submission time and any reply relationship are stored in Cloudflare D1. Email is required for new guest comments; older records may not have one. Comments are reviewed before publication. Approved names and comments are visible to other readers; pending and rejected comments are not returned by the public comment API.
+
+Your email is restricted to the owner in the protected moderation interface and is never returned by the public comments API. It is retained with the comment for managing the conversation. A separate, optional checkbox records whether you want future newsletter updates, together with the consent time and notice version. Leaving it unchecked does not subscribe you. No newsletter is sent when you post, and any future mailing must provide a way to unsubscribe.
 
 Please do not include private contact details or information you do not want to become public. Comment records are retained so conversations can remain available and moderation decisions can be managed. To request correction or removal, contact me using the links on the [About page](/about/).
 

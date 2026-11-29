@@ -49,6 +49,10 @@ const postComment: PagesFunction<Env> = async context => {
     if (typeof body.name !== 'string' || typeof body.text !== 'string') return json({ error: 'Please enter your name and comment.' }, 400)
     const name = clean(body.name); const text = clean(body.text)
     if (!name || name.length > 80 || /[\r\n]/.test(name) || !text || text.length > 2000) return json({ error: 'Use a name up to 80 characters and a comment up to 2,000 characters.' }, 400)
+    const email=typeof body.email==='string'?body.email.trim().toLowerCase():''
+    if(email.length>254||! /^[^\s@<>\u0000-\u001f\u007f]+@[^\s@<>\u0000-\u001f\u007f]+\.[^\s@<>\u0000-\u001f\u007f]+$/.test(email))return json({error:'Enter a valid email address. It will stay private.'},400)
+    if(body.newsletterOptIn!==undefined&&typeof body.newsletterOptIn!=='boolean')return json({error:'Invalid newsletter preference.'},400)
+    const newsletter=body.newsletterOptIn===true
     if (body.website) return json({ error: 'Your comment could not be submitted.' }, 400)
     const token = body.token
     if (typeof token !== 'string' || token.length < 1 || token.length > 2048) return json({ error: 'Please complete the security check.' }, 403)
@@ -76,7 +80,7 @@ const postComment: PagesFunction<Env> = async context => {
     }
     const commentId=crypto.randomUUID()
     await env.COMMENTS_DB.batch([
-      env.COMMENTS_DB.prepare("INSERT INTO comments (id,post,parent_id,name,body,status,created_at) VALUES (?,?,?,?,?,'pending',?)").bind(commentId,body.post,parent,name,text,now),
+      env.COMMENTS_DB.prepare("INSERT INTO comments (id,post,parent_id,name,body,status,created_at,email,newsletter_opt_in,newsletter_consented_at,email_notice_version) VALUES (?,?,?,?,?,'pending',?,?,?,?,?)").bind(commentId,body.post,parent,name,text,now,email,newsletter?1:0,newsletter?now:null,'comment-email-2026-11-29'),
       env.COMMENTS_DB.prepare('INSERT INTO comment_notifications(comment_id,created_at,next_attempt_at) VALUES(?,?,?)').bind(commentId,now,now)
     ])
     // The comment is already durable. Email delivery must never delay or invalidate its success response.

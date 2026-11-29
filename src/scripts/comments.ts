@@ -83,7 +83,7 @@ if (section) {
     button.disabled = true; button.textContent = 'Posting…'; submissionMessage('')
     const values = new FormData(form)
     try {
-      const response = await fetch('/api/comments',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({post,name:values.get('name'),text:values.get('text'),website:values.get('website'),parentId,token}),signal:AbortSignal.timeout(18000)})
+      const response = await fetch('/api/comments',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({post,name:values.get('name'),email:values.get('email'),newsletterOptIn:values.get('newsletter')==='yes',text:values.get('text'),website:values.get('website'),parentId,token}),signal:AbortSignal.timeout(18000)})
       const data = await response.json() as {success?:boolean;message?:string;error?:string}
       if (!response.ok || !data.success) throw new Error(data.error || 'Your comment could not be saved. Please try again.')
       form.reset(); clearReply(); form.querySelector<HTMLElement>('[data-comment-characters]')!.textContent = '0 / 2,000'

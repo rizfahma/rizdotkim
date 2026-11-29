@@ -4,7 +4,7 @@ import { boundedJson, json, safeEqual } from '../../../server/http'
 import { isPublishedPost } from '../../../shared/published-posts'
 const statuses=['pending','approved','rejected'] as const
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
-interface CommentRow {seq:number;id:string;post:string;parent_id:string|null;name:string;body:string;status:typeof statuses[number];created_at:number;moderated_at:number|null;is_author:number;parent_name?:string|null;parent_body?:string|null}
+interface CommentRow {seq:number;id:string;post:string;parent_id:string|null;name:string;body:string;status:typeof statuses[number];created_at:number;moderated_at:number|null;is_author:number;email:string|null;newsletter_opt_in:number;newsletter_consented_at:number|null;email_notice_version:string|null;parent_name?:string|null;parent_body?:string|null}
 export const onRequest:PagesFunction<Cloudflare.Env>=async context=>{
  const {request,env}=context;const url=new URL(request.url)
  const identity=await authorizeAdmin(request,env)
