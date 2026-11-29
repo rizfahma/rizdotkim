@@ -1,0 +1,10 @@
+---
+import PageLayout from '@layouts/PageLayout.astro'
+import PageExtras from '@components/PageExtras.astro'
+import {sitePage} from '@lib/site-content'
+Astro.cache.set({maxAge:300,swr:3600})
+const slug=Astro.params.slug||''
+const page=await sitePage(slug,Astro.cache)
+if(!page.exists)return Astro.rewrite('/404')
+---
+<PageLayout title={page.title} description={page.description} artwork={page.artwork} showArtwork={page.showArtwork}><div class="reading-width article-page"><header class="page-heading"><h1>{page.heading}</h1><p>{page.introduction}</p></header><PageExtras page={page}/></div></PageLayout>

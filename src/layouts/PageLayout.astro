@@ -6,7 +6,11 @@ import CommandMenu from "@components/CommandMenu.astro"
 import DitherArt from "@components/DitherArt.astro"
 import Footer from "@components/Footer.astro"
 import { SITE } from "@consts"
-interface Props { title: string; description: string; home?: boolean }
-const { title, description, home = false } = Astro.props
+import {siteSettings} from '@lib/site-content'
+import {homepageArtwork} from '@lib/artwork'
+interface Props { title: string; description: string; home?: boolean;artwork?:unknown;showArtwork?:boolean }
+const { title, description, home = false,artwork,showArtwork } = Astro.props
+const settings=await siteSettings(Astro.cache)
+const background=homepageArtwork(artwork)||settings.artwork
 ---
-<!doctype html><html lang="en"><head><BaseHead title={`${title} | ${SITE.TITLE}`} description={description} /></head><body id="top" class:list={[{ "home-page":home }]}><a class="skip-link" href="#main">Skip to content</a><Header /><main id="main" tabindex="-1"><slot />{!home && <DitherArt />}</main><Footer /><CommandMenu /><div class="toast" role="status" aria-live="polite" hidden data-toast></div><script src="../scripts/site.ts"></script></body></html>
+<!doctype html><html lang="en"><head><BaseHead title={`${title} | ${settings.title||SITE.TITLE}`} description={description} /></head><body id="top" class:list={[{ "home-page":home }]}><a class="skip-link" href="#main">Skip to content</a><Header name={settings.title}/><main id="main" tabindex="-1"><slot />{!home && settings.showArtwork && (showArtwork??true) && <DitherArt artwork={background}/>}</main><Footer settings={settings}/><CommandMenu /><div class="toast" role="status" aria-live="polite" hidden data-toast></div><script src="../scripts/site.ts"></script></body></html>

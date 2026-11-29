@@ -1,0 +1,9 @@
+---
+import {safeLink} from '@lib/site-content'
+interface Props {node:{markDef:{href?:string;blank?:boolean;title?:string}}}
+const {node}=Astro.props
+const href=safeLink(node?.markDef?.href)
+const blank=href&&!href.startsWith('#')&&node?.markDef?.blank
+const title=typeof node?.markDef?.title==='string'?node.markDef.title:undefined
+---
+{href?<a href={href} target={blank?'_blank':undefined} rel={blank?'noopener noreferrer':undefined} title={title}><slot/></a>:<slot/>}

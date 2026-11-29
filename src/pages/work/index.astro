@@ -1,7 +1,9 @@
 ---
-import { getCollection, render } from "astro:content"
-import PageLayout from "@layouts/PageLayout.astro"
-const entries = (await getCollection("work")).sort((a,b) => b.data.dateStart.getTime() - a.data.dateStart.getTime())
-const work = await Promise.all(entries.map(async entry => ({ ...entry, Content: (await render(entry)).Content })))
+import PageLayout from '@layouts/PageLayout.astro'
+import PageExtras from '@components/PageExtras.astro'
+import RichContent from '@components/RichContent.astro'
+import {sitePage,experience,plain,blocks} from '@lib/site-content'
+const [page,work]=await Promise.all([sitePage('work',Astro.cache),experience(Astro.cache)])
+if(!page.exists)return Astro.rewrite('/404')
 ---
-<PageLayout title="Work" description="Places I’ve worked and things I’ve learned."><div class="page-width archive-page"><header class="archive-heading"><h1>Work<span>.</span></h1><p>Places I’ve worked.<br />Things I’ve learned.</p></header>{work.map(entry => <section class="work-entry"><div><h2>{entry.data.company}</h2><p>{entry.data.role}</p></div><div class="prose"><entry.Content /></div></section>)}</div></PageLayout>
+<PageLayout title={page.title} description={page.description} artwork={page.artwork} showArtwork={page.showArtwork}><div class="page-width archive-page"><header class="archive-heading"><h1>{page.heading.endsWith('.')?page.heading.slice(0,-1):page.heading}{page.heading.endsWith('.')&&<span>.</span>}</h1><p>{page.introduction}</p></header><PageExtras page={page}/>{work.map(entry=><section class="work-entry"><div><h2>{plain(entry,'title')}</h2><p>{plain(entry,'role')}</p></div><div class="prose"><RichContent value={blocks(entry)}/></div></section>)}</div></PageLayout>

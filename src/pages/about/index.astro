@@ -1,11 +1,13 @@
 ---
-import { getCollection, render } from "astro:content"
-import PageLayout from "@layouts/PageLayout.astro"
-const collection = (await getCollection("work")).sort((a,b) => b.data.dateStart.getTime() - a.data.dateStart.getTime())
-const work = await Promise.all(collection.map(async entry => ({ ...entry, Content: (await render(entry)).Content })))
-function date(value: string | Date) { return typeof value === "string" ? value : value.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) }
+import PageLayout from '@layouts/PageLayout.astro'
+import PageExtras from '@components/PageExtras.astro'
+import RichContent from '@components/RichContent.astro'
+import {sitePage,experience,plain,blocks} from '@lib/site-content'
+const [page,work]=await Promise.all([sitePage('about',Astro.cache),experience(Astro.cache)])
+const date=(value:unknown)=>new Date(String(value)).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'})
+if(!page.exists)return Astro.rewrite('/404')
 ---
-<PageLayout title="About" description="About Rizqi Fahma. Work, writing, and the things I enjoy.">
-  <div class="about-page page-width"><header class="page-heading"><h1>About</h1><p>The person behind this little corner of the internet.</p></header><section class="about-intro"><img src="/favicon.svg" width="58" height="58" alt="" /><h2>Rizqi Fahma</h2><p class="profile-handle">@rizfahma</p><p>I read, I write, I swim. But I don’t smoke.</p><p>I enjoy building things, learning by doing, and figuring out problems where I don’t know the answer yet.</p><p>This site is where I collect notes on life, books, technology, and anything else I want to put into words. Sometimes in English, sometimes in Indonesian.</p><div class="about-links"><a class="button button-secondary" href="https://www.linkedin.com/in/rizqifahma/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a class="button button-secondary" href="https://twitter.com/rizfahma" target="_blank" rel="noopener noreferrer">X / Twitter</a><a class="button button-secondary" href="https://t.me/rizdotkimbot" target="_blank" rel="noopener noreferrer">Telegram</a></div></section>
-  <section class="work-section" aria-labelledby="work-heading"><h2 id="work-heading">Work</h2>{work.map(entry => <section class="work-entry"><p class="work-date">{date(entry.data.dateStart)} – {date(entry.data.dateEnd)}</p><h3>{entry.data.company}</h3><p class="work-role">{entry.data.role}</p><div class="prose"><entry.Content /></div></section>)}</section></div>
+<PageLayout title={page.title} description={page.description} artwork={page.artwork} showArtwork={page.showArtwork}>
+ <div class="about-page page-width"><header class="page-heading"><h1>{page.heading}</h1><p>{page.introduction}</p></header><section class="about-intro"><img src="/favicon.svg" width="58" height="58" alt=""/>{plain(page.data,'profile_name')&&<h2>{plain(page.data,'profile_name')}</h2>}{plain(page.data,'profile_handle')&&<p class="profile-handle">{plain(page.data,'profile_handle')}</p>}<RichContent value={page.content}/><PageExtras page={page} body={false}/></section>
+ <section class="work-section" aria-labelledby="work-heading"><h2 id="work-heading">{plain(page.data,'section_heading')||'Work'}</h2>{work.map(entry=><section class="work-entry"><p class="work-date">{date(entry.date_start)} – {plain(entry,'date_end')}</p><h3>{plain(entry,'title')}</h3><p class="work-role">{plain(entry,'role')}</p><div class="prose"><RichContent value={blocks(entry)}/></div></section>)}</section></div>
 </PageLayout>

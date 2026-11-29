@@ -119,3 +119,13 @@ body:has(.comment-form:focus-within) .reader-dock{visibility:hidden;pointer-even
 .personal-hero .button,.recent-writing .feed-end .button{max-width:100%;white-space:normal;text-align:center;overflow-wrap:anywhere}
 .hero-bio,.hero-note{overflow-wrap:anywhere}
 .recent-heading>*{min-width:0;overflow-wrap:anywhere}
+
+/* Published page copy keeps its natural line breaks and remains inside its gutters. */
+.page-heading>p,.archive-heading>p{white-space:pre-line}
+.page-copy{margin-block:24px}.page-links{margin-bottom:28px}
+.page-heading h1,.archive-heading h1,.about-intro h2,.work-entry h2,.work-entry h3,.footer-person,.page-links a{overflow-wrap:anywhere;min-width:0}
+.page-links a{max-width:100%;white-space:normal}.about-intro>.page-links{margin-bottom:0}
+.page-heading,.archive-heading,.about-intro,.work-entry,.article-heading,.error-page,.footer-person,.saved-empty{min-width:0;overflow-wrap:anywhere}
+.wordmark{min-width:0;white-space:normal}.wordmark span{min-width:0;overflow-wrap:anywhere}
+
+@media(min-width:601px) and (max-width:900px){.wordmark.long-name span{display:none}}

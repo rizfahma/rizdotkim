@@ -1,0 +1,12 @@
+---
+import {PortableText} from 'emdash/ui'
+import type {PortableTextBlock} from 'emdash'
+import InlineLink from './InlineLink.astro'
+interface Props {value:PortableTextBlock[]}
+const {value}=Astro.props
+// Earlier Markdown imports represented rules as text. Preserve their original
+// appearance while new imports and editor changes use native break blocks.
+const legacyRule=(block:PortableTextBlock)=>block._type==='block'&&'children' in block&&Array.isArray(block.children)&&block.children.map(span=>'text' in span?span.text:'').join('')==='---'
+const content=value.some(legacyRule)?value.map(block=>legacyRule(block)?{_type:'break',_key:block._key,style:'lineBreak'}:block):value
+---
+<PortableText value={content} components={{mark:{link:InlineLink}}}/>

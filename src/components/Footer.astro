@@ -1,6 +1,9 @@
 ---
 import {siteMenu,flattenMenu} from "@lib/navigation"
 import Icon from "@components/Icon.astro"
+import type {siteSettings} from '@lib/site-content'
+interface Props {settings:Awaited<ReturnType<typeof siteSettings>>}
+const {settings}=Astro.props
 const [footer,legal]=await Promise.all([siteMenu("footer",Astro.cache),siteMenu("legal",Astro.cache)])
 ---
-<footer class="site-footer"><div class="footer-person"><a href="/about/">Rizqi Fahma</a><p>Still curious. Still writing.</p></div><div class="footer-links">{flattenMenu(footer).map(item=><a href={item.url} target={item.target} rel={item.target==='_blank'?'noopener noreferrer':undefined}>{item.url==='/rss.xml'&&<Icon name="rss" />}{item.label}</a>)}</div><div class="footer-small"><span>© {new Date().getFullYear()} Rizqi Fahma</span>{flattenMenu(legal).map(item=><a href={item.url}>{item.label}</a>)}<a href="#top" class="back-to-top" aria-label="Back to top"><Icon name="arrow-up" /></a></div></footer>
+<footer class="site-footer"><div class="footer-person">{settings.footerName&&<a href={settings.footerUrl}>{settings.footerName}</a>}<p>{settings.footerText}</p></div><div class="footer-links">{flattenMenu(footer).map(item=><a href={item.url} target={item.target} rel={item.target==='_blank'?'noopener noreferrer':undefined}>{item.url==='/rss.xml'&&<Icon name="rss" />}{item.label}</a>)}</div><div class="footer-small"><span>© {new Date().getFullYear()} {settings.footerName}</span>{flattenMenu(legal).map(item=><a href={item.url} target={item.target} rel={item.target==='_blank'?'noopener noreferrer':undefined}>{item.label}</a>)}<a href="#top" class="back-to-top" aria-label="Back to top"><Icon name="arrow-up" /></a></div></footer>

@@ -11,7 +11,7 @@ function syncSaved() {
     let count = 0
     list.querySelectorAll<HTMLElement>("[data-post-id]").forEach(post => { post.hidden = !saved.includes(post.dataset.postId!); if (!post.hidden) count++ })
     document.querySelector<HTMLElement>("[data-saved-empty]")!.hidden = count > 0
-    document.querySelector<HTMLElement>("[data-saved-count]")!.textContent = `${count} saved ${count === 1 ? "entry" : "entries"}`
+    const countLabel=document.querySelector<HTMLElement>("[data-saved-count]")!; countLabel.textContent=(countLabel.dataset.savedTemplate??"{count} saved {entries}").replaceAll("{count}",String(count)).replaceAll("{entries}",count===1?"entry":"entries")
   }
 }
 document.addEventListener("riz:notify", event => { if (event instanceof CustomEvent && typeof event.detail === "string") announce(event.detail) })

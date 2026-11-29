@@ -1,10 +1,11 @@
 ---
-import { getCollection } from "astro:content"
-import PageLayout from "@layouts/PageLayout.astro"
-import Archive from "@components/Archive.astro"
-import { publishedPosts } from "@lib/posts"
-const posts = await publishedPosts(Astro.cache)
-const projects = (await getCollection("projects")).filter(entry => !entry.data.draft)
-const entries = [...posts, ...projects].sort((a,b) => b.data.date.getTime() - a.data.date.getTime())
+import PageLayout from '@layouts/PageLayout.astro'
+import Archive from '@components/Archive.astro'
+import PageExtras from '@components/PageExtras.astro'
+import {publishedPosts} from '@lib/posts'
+import {sitePage,projects} from '@lib/site-content'
+const [posts,projectEntries,page]=await Promise.all([publishedPosts(Astro.cache),projects(Astro.cache),sitePage('search',Astro.cache)])
+const entries=[...posts,...projectEntries].sort((a,b)=>b.data.date.getTime()-a.data.date.getTime())
+if(!page.exists)return Astro.rewrite('/404')
 ---
-<PageLayout title="Search" description="Search the blog by words, topics, or year."><div class="archive-page page-width"><header class="page-heading"><h1>Search</h1><p>Find a post by title, topic, or a few words you remember.</p></header><Archive entries={entries} search /></div></PageLayout>
+<PageLayout title={page.title} description={page.description} artwork={page.artwork} showArtwork={page.showArtwork}><div class="archive-page page-width"><header class="page-heading"><h1>{page.heading}</h1><p>{page.introduction}</p></header><PageExtras page={page}/><Archive entries={entries} search/></div></PageLayout>

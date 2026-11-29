@@ -1,9 +1,9 @@
 ---
-import { getEntry, render } from "astro:content"
-import PageLayout from "@layouts/PageLayout.astro"
-import { formatDate } from "@lib/utils"
-const doc = await getEntry("legal",Astro.params.slug||"")
+import PageLayout from '@layouts/PageLayout.astro'
+import RichContent from '@components/RichContent.astro'
+import {contentEntry,plain,blocks,visibleArt} from '@lib/site-content'
+import {formatDate} from '@lib/utils'
+const doc=await contentEntry('legal',Astro.params.slug||'',Astro.cache)
 if(!doc)return Astro.rewrite('/404')
-const { Content } = await render(doc)
 ---
-<PageLayout title={doc.data.title} description={`${doc.data.title} for Rizqi Fahma`}><div class="reading-width article-page"><header class="article-heading"><h1>{doc.data.title}</h1><p>Last updated {formatDate(doc.data.date)}</p></header><article class="prose"><Content /></article></div></PageLayout>
+<PageLayout title={plain(doc,'title')} description={plain(doc,'title')+' for Rizqi Fahma'} artwork={doc.artwork} showArtwork={visibleArt(doc)}><div class="reading-width article-page"><header class="article-heading"><h1>{plain(doc,'title')}</h1><p>Last updated {formatDate(new Date(String(doc.date)))}</p></header><article class="prose"><RichContent value={blocks(doc)}/></article></div></PageLayout>

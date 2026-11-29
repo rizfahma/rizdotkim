@@ -8,7 +8,7 @@ import { blogPost } from "@lib/posts"
 const post = await blogPost(Astro.params.slug||'',Astro.cache)
 if(!post)return Astro.rewrite('/404')
 ---
-<PageLayout title={post.data.title} description={post.data.summary}>
+<PageLayout title={post.data.title} description={post.data.summary} artwork={post.data.artwork} showArtwork={post.data.show_artwork===undefined?undefined:post.data.show_artwork!==false&&post.data.show_artwork!==0}>
   <progress class="reading-progress" max="100" value="0" aria-label="Reading progress"></progress>
   <div class="reading-width article-page"><ArticleTopLayout entry={post} /><ArticleBottomLayout entry={post} />
     {post.data.tags.length > 0 && <nav class="article-tags" aria-label="Explore these topics"><span>Filed under</span>{post.data.tags.map(tag => <a href={`/blog/?tag=${encodeURIComponent(tag)}`}>{tag}</a>)}</nav>}

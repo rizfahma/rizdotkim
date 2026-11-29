@@ -1,0 +1,8 @@
+---
+import RichContent from '@components/RichContent.astro'
+import type {sitePage} from '@lib/site-content'
+interface Props {page:Awaited<ReturnType<typeof sitePage>>;body?:boolean}
+const {page,body=true}=Astro.props
+---
+{body&&page.content.length>0&&<div class="prose page-copy"><RichContent value={page.content}/></div>}
+{page.links.length>0&&<div class="about-links page-links">{page.links.map(link=><a class="button button-secondary" href={link.url} target={link.newTab?'_blank':undefined} rel={link.newTab?'noopener noreferrer':undefined}>{link.label}</a>)}</div>}
