@@ -1,0 +1,45 @@
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import {createRequire} from 'node:module'
+import {createHash} from 'node:crypto'
+import {pageEditorGroups} from '../shared/page-editor.mjs'
+const require=createRequire(import.meta.url),dist=path.dirname(require.resolve('@emdash-cms/admin'))
+const pkg=JSON.parse(await fs.readFile(path.join(dist,'../package.json'),'utf8'))
+if(pkg.version!=='1.6.0')throw Error('Review the focused editor adapter before upgrading @emdash-cms/admin '+pkg.version)
+const file=path.join(dist,'App-6p4snG9E.js'),start='/* riz.kim focused editor: start */',end='/* riz.kim focused editor: end */'
+let source=await fs.readFile(file,'utf8'),original=source.replace(new RegExp('\\n'+start.replaceAll(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[\\s\\S]*?'+end.replaceAll(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\n?'),'')
+const edits=[
+ ['(fieldsLoading ? [] : Object.entries(fields)).map(([name, field]) => {','rizRenderPageEditorFields(collection, item, fieldsLoading ? {} : fields, formData, ([name, field]) => {'],
+ ['isDocumentTitle: name === documentTitleField,','isDocumentTitle: collection !== "pages" && name === documentTitleField,'],
+ ['onDocumentTitleExit: portableTextEditor ? focusDocumentBody : void 0,','onDocumentTitleExit: collection !== "pages" && portableTextEditor ? focusDocumentBody : void 0,'],
+ ['onArrowUpAtStart: isDocumentBody && hasDocumentTitle ? focusDocumentTitle : void 0,','onArrowUpAtStart: collection !== "pages" && isDocumentBody && hasDocumentTitle ? focusDocumentTitle : void 0,'],
+ ['const [collapsedItems, setCollapsedItems] = React$1.useState(/* @__PURE__ */ new Set());','const [collapsedItems, setCollapsedItems] = React$1.useState(() => id === "field-links" ? new Set(items.map(item => item._key)) : new Set());'],
+ ['children: _t({\n\t\t\t\t\tid: "qgF8ew",','children: id === "field-links" ? "Add link" : _t({\n\t\t\t\t\tid: "qgF8ew",'],
+ ['children: _t({\n\t\t\t\t\tid: "924qJl",','children: id === "field-links" ? "Add first link" : _t({\n\t\t\t\t\tid: "924qJl",'],
+ ['className: "flex items-center gap-2 px-3 py-2 border-b cursor-pointer",\n\t\t\tonClick: onToggleCollapse,','className: "flex items-center gap-2 px-3 py-2 border-b cursor-pointer",\n\t\t\tonClick: pathPrefix === "field-links" ? void 0 : onToggleCollapse,'],
+ ['isCollapsed ? /* @__PURE__ */ jsx(CaretNext, { className: "h-4 w-4 text-kumo-subtle shrink-0" }) : /* @__PURE__ */ jsx(CaretDown, { className: "h-4 w-4 text-kumo-subtle shrink-0" }),\n\t\t\t\t/* @__PURE__ */ jsx("span", {\n\t\t\t\t\tclassName: "flex-1 truncate text-base font-medium",\n\t\t\t\t\tchildren: summaryLabel\n\t\t\t\t}),','rizLinkRowToggle(pathPrefix, isCollapsed, onToggleCollapse, summaryLabel),'],
+]
+if(source.includes(start))for(const[from,to]of edits)original=original.replace(to,from)
+const hash=createHash('sha256').update(original).digest('hex')
+if(hash!=='65c22d484ac49b8a57918aff26c02bb6380922810e2e5c137153dc1ed2d9566c')throw Error('EmDash editor source changed; review the focused editor adapter before building.')
+let prepared=original
+for(const[from,to]of edits){if(prepared.split(from).length!==2)throw Error('Editor adapter anchor is missing or ambiguous: '+from.slice(0,90));prepared=prepared.replace(from,to)}
+prepared+='\n'+start+'\n'+pageEditorGroups.toString()+'\n'+String.raw`
+function rizRenderPageEditorFields(collection,item,fields,values,render){
+ const groups=pageEditorGroups(collection,item,fields,values)
+ if(!groups)return Object.entries(fields).map(render)
+ const h=React$1.createElement
+ return groups.map(group=>h(group.disclosure?'details':'section',{
+  key:(item?.id||'new')+':'+group.id,className:'riz-page-section','data-riz-page-section':group.id,
+  ...(!group.disclosure?{'aria-label':group.label}:{})
+ },h(group.disclosure?'summary':'h2',{className:'riz-page-section-title',...(group.disclosure?{'aria-label':group.label+(group.note?', '+group.note:'')}:{})},group.label,group.note&&h('span',{className:'riz-page-section-note'},group.note)),
+ group.help&&h('p',{className:'riz-page-help'},group.help),
+ h('div',{className:'riz-page-fields'},group.fields.map(render)),
+ group.related&&h('a',{className:'riz-page-related',href:group.related.href,target:'_blank',rel:'noopener noreferrer'},group.related.label)))
+}
+function rizLinkRowToggle(prefix,collapsed,toggle,label){
+ const h=React$1.createElement,icon=h(collapsed?CaretNext:CaretDown,{className:'h-4 w-4 text-kumo-subtle shrink-0'}),text=h('span',{className:'flex-1 text-base font-medium'},label)
+ return prefix==='field-links'?h('button',{type:'button',className:'riz-link-toggle',onClick:toggle,'aria-expanded':!collapsed,'aria-label':(collapsed?'Edit ':'Close ')+label},icon,text):h(React$1.Fragment,null,icon,text)
+}
+`+'\n'+end+'\n'
+if(prepared!==source){await fs.writeFile(file,prepared);await fs.rm('node_modules/.vite',{recursive:true,force:true});console.log('Prepared the version-checked, Pages-only EmDash editor.')}

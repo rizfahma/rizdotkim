@@ -14,8 +14,8 @@
     "astro": "astro",
     "preview:network": "astro preview --host",
     "check:build": "node scripts/check-build.mjs",
-    "prebuild": "node scripts/ensure-reading-fonts.mjs",
-    "predev": "node scripts/ensure-reading-fonts.mjs",
+    "prebuild": "node scripts/prepare-build.mjs",
+    "predev": "node scripts/prepare-build.mjs",
     "comments:local": "wrangler pages dev dist --ip 127.0.0.1 --port 4325",
     "comments:migrate": "wrangler d1 migrations apply COMMENTS_DB --remote",
     "comments:moderate": "node scripts/moderate-comments.mjs",
@@ -25,7 +25,8 @@
     "deploy:preview": "npm run build:preview && SITE_TARGET=preview npm run check:build && wrangler deploy",
     "check:preview": "node scripts/check-preview.mjs",
     "build:preview": "SITE_TARGET=preview npm run build",
-    "deploy:production": "npm run build && npm run check:build && wrangler deploy"
+    "deploy:production": "npm run build && npm run check:build && wrangler deploy",
+    "postinstall": "node scripts/prepare-cms-editor.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",

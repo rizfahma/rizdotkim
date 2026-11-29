@@ -10,3 +10,17 @@ html[data-mode=light] button[data-kumo-component=Button]>span[aria-hidden=true].
 #field-summary{height:96px;min-height:96px;resize:vertical}
 /* Important Kumo utility colors live in a layer; this earlier layer keeps contrast. */
 @layer properties{html[data-mode=light] button[data-kumo-component=Button]{color:#242326!important}}
+/* Focused Pages editor. These rules are served only inside the private CMS. */
+.riz-page-section{min-width:0;margin-block:0 28px;color:var(--color-kumo-default);overflow:visible}
+.riz-page-section-title{font:650 17px/1.45 system-ui,sans-serif;letter-spacing:0;margin:0 0 18px}
+summary.riz-page-section-title{cursor:pointer;min-height:48px;padding-block:12px;margin:0;overflow-wrap:anywhere}
+.riz-page-section-note{margin-inline-start:12px;font-size:13px;font-weight:400;color:var(--color-kumo-subtle)}
+.riz-page-help{font-size:14px;line-height:1.65;color:var(--color-kumo-subtle);margin:0 0 20px;max-width:58ch}
+.riz-page-fields{display:flex;flex-direction:column;gap:24px;min-width:0}
+.riz-page-related{display:inline-block;font-size:14px;line-height:1.6;margin-top:18px;text-decoration:underline;text-underline-offset:3px}
+.riz-page-section summary:focus-visible,.riz-page-related:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+html[data-mode] button.riz-link-toggle{display:flex;align-items:center;gap:10px;min-width:0;flex:1;min-height:44px;padding:4px 0;background:none!important;background-image:none!important;box-shadow:none!important;border:0;text-align:start;color:inherit!important}
+.riz-link-toggle span{min-width:0;overflow-wrap:anywhere}.riz-link-toggle svg{flex:0 0 auto}
+.riz-page-section [id=field-title]{font-size:16px}
+html[data-mode=light] .riz-page-section button .text-kumo-subtle,html[data-mode=light] .riz-page-section button.text-kumo-subtle{color:#48474c}
+@media(max-width:600px){.riz-page-section input:not([type=checkbox]),.riz-page-section button[aria-label^="Remove item"]{min-height:44px}.riz-page-section{margin-bottom:24px}}
