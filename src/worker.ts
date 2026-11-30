@@ -26,6 +26,12 @@ async function fetch(request:Request,env:Cloudflare.Env,ctx:ExecutionContext){
  const headers=new Headers(response.headers);if(siteHost!=='riz.kim'||path.startsWith('/_emdash')||path.startsWith('/admin')||path.startsWith('/api/'))headers.set('X-Robots-Tag','noindex, nofollow');headers.set('X-Content-Type-Options','nosniff');headers.set('Referrer-Policy','strict-origin-when-cross-origin');headers.set('Permissions-Policy','geolocation=(), microphone=(), camera=()')
  if(path==='/admin'||path.startsWith('/admin/')||path.startsWith('/api/'))headers.set('Cache-Control','private, no-store')
  if(path==='/admin'||path.startsWith('/admin/')){headers.set('X-Frame-Options','DENY');headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")}
+ // _headers covers static assets only. Apply the public font policy to SSR HTML,
+ // while leaving EmDash's independent editor policy and strict admin policy intact.
+ if(!path.startsWith('/_emdash')&&!path.startsWith('/admin')&&headers.get('Content-Type')?.includes('text/html')){
+  const policy=headers.get('Content-Security-Policy')||"base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"
+  if(!/(?:^|;)\s*font-src\b/i.test(policy))headers.set('Content-Security-Policy',policy.replace(/;\s*$/,'')+"; font-src 'self'")
+ }
  const final=new Response(response.body,{status:response.status,statusText:response.statusText,headers})
  if(path.startsWith('/_emdash/admin')&&headers.get('Content-Type')?.includes('text/html')){const themed=new HTMLRewriter().on('head',{element(el){el.append('<script src="/cms-theme.js"></script><link rel="stylesheet" href="/cms-silver.css">',{html:true})}}).transform(final);return new Response(themed.body?webStream(themed.body):null,{status:themed.status,headers:[...themed.headers]})}
  return final

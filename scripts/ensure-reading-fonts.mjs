@@ -8,7 +8,7 @@ const fonts = [
  ['Italic','4TG2NXNCK3NYD52NRNOLGWJCNXGCHXS7/AEJBCSB5ILRV44ECPQW4TDSOEVQONWSQ/VLFJG7GKGM3UAH53OH7GOU7MPNJDZTJR','a377e89eef03b0f83490b71ea95cb0c9c7b918ae2c3b58485821d4f9c0ef5ca7'],
 ]
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex')
-const folder=new URL('../public/fonts/',import.meta.url)
+const folder=new URL('../src/assets/fonts/',import.meta.url)
 await mkdir(folder,{recursive:true})
 await Promise.all(fonts.map(async([name,path,expected])=>{
  const file=new URL(`Sentient-${name}.woff2`,folder)

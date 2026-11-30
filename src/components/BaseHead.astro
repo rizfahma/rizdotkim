@@ -2,6 +2,8 @@
 import {seoMeta,jsonLd,type SeoData} from '@lib/seo'
 import {publicSeoImage} from '@lib/seo-store'
 import {SITE} from '@consts'
+import displayFont from '../assets/fonts/BricolageGrotesque-Variable.woff2?url'
+import readingFont from '../assets/fonts/Sentient-Regular.woff2?url'
 interface Props { title:string;description:string;siteName?:string;seo?:SeoData;article?:{title:string;date:Date;image?:string} }
 const {title,description,siteName=SITE.TITLE,seo,article}=Astro.props
 const articleFont=/^\/(blog|projects|legal)\/.+/.test(Astro.url.pathname)
@@ -35,6 +37,6 @@ const schema=article?{'@context':'https://schema.org','@type':'BlogPosting','@id
 {schema&&<script type="application/ld+json" set:html={jsonLd(schema)}/>}
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link rel="alternate" type="application/rss+xml" title="Rizqi Fahma’s blog" href={new URL("rss.xml", Astro.site)} />
-<link rel="preload" href="/fonts/BricolageGrotesque-Variable.woff2" as="font" type="font/woff2" crossorigin />
-{articleFont && <link rel="preload" href="/fonts/Sentient-Regular.woff2" as="font" type="font/woff2" crossorigin />}
+<link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+{articleFont && <link rel="preload" href={readingFont} as="font" type="font/woff2" crossorigin />}
 <script src="../scripts/analytics.ts"></script>

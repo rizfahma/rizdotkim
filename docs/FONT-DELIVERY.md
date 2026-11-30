@@ -1,0 +1,25 @@
+# Font delivery and reading behavior
+
+The public display face remains Bricolage Grotesque, with ExtraBold principal titles. Sentient remains the reading face and JetBrains Mono remains restricted to code. This change improves delivery and failure behavior without redesigning the blog.
+
+## Feedback decisions
+
+| Proposal | Implementation and reason |
+| --- | --- |
+| One-year immutable font caching | Move the eight active WOFF2 files to Astro/Vite's imported asset graph. CSS and preload imports resolve to matching content-hashed URLs under /_astro/, whose existing header caches for one year. Font content changes automatically produce a new URL. Unversioned provenance/legacy paths keep conservative caching. |
+| Preload every subset and code font | Keep one Bricolage Latin preload, plus Sentient Regular on reading routes. Preload ignores unicode-range and would force downloads for unused characters or code. LatinExt is not required by every heading, Indonesian does not require the Vietnamese subset, and CSS font declarations do not require serial downloads. Verified the homepage requests one font; tested extended and Vietnamese headings load their additional face on demand. |
+| Sentient optional display | Set Regular, Bold and Italic to optional. Under a slow font response the browser can retain its local reading fallback instead of swapping it late. Bricolage and code faces keep swap. This does not promise zero layout shift for every element or identical fallback typography on all operating systems. |
+| Remove legacy files | Remove ten Geist files, the incomplete Inter file and two Atkinson files: 13 files, 487,038 bytes. These were not referenced by the current source. This reduces deployed assets; it is not a claim that readers previously downloaded these bytes. |
+| ExtraBold code face | Retain and register the existing JetBrains Mono ExtraBold file at weight 800, resolving the feedback's contradictory suggestion to delete and use it. It downloads only when requested by code. |
+| Merge Bricolage subsets | Keep the existing smaller subsets. Merging would add about 31 KB to the common Latin heading download without evidence that most headings need those characters. |
+| Reading fallback | Preserve Charter and Georgia, then add Times New Roman before generic serif. The browser chooses an available local fallback; missing fonts never hide article text indefinitely. |
+| Font CSP and SRI | Add font-src 'self' to static response policy and public SSR HTML. The native CMS and stricter comment-admin policy remain independent. Do not add font SRI or an external font provider. Existing integrity-pinned Sentient provisioning remains in the build. |
+
+Sources: [Vite asset handling](https://vite.dev/guide/assets.html), [web.dev font best practices](https://web.dev/articles/font-best-practices), [optional font preloading](https://web.dev/articles/preload-optional-fonts), [Cloudflare static header scope](https://developers.cloudflare.com/workers/static-assets/headers/).
+
+## Checks before deployment
+
+- Complete Astro/TypeScript build: zero diagnostic errors/warnings; the existing native CMS large-chunk advisory remains. Build validation requires all eight versioned WOFF2 files and rejects unversioned public fonts.
+- Mobile WebKit and Brave Chromium: homepage has one preload/download, article has two preloads, unused subsets/code faces are not requested, extended/Vietnamese headings request their correct face, and explicit bold code requests the real weight-800 face.
+- Both engines: body font delayed 2.2 seconds leaves selected fallback geometry stable; blocked fonts leave readable text. Command dialog opens/closes through real clicks. Widths 320, 393 and 1440px fit without horizontal overflow; normal and fallback screenshots were inspected. These are browser emulation checks, not a physical iPhone or a general performance-score certification.
+- Local runtime responses: imported font has public, max-age=31536000, immutable; SSR HTML has font-src 'self'. No new reader JavaScript, font provider, paid service, credential, editor permission or database migration.

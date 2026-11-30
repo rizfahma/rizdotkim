@@ -14,4 +14,12 @@ if(!preview){assert.equal(config.vars.LOVES_BACKEND,'pages-origin');assert.equal
 assert(config.assets.run_worker_first.includes('/_emdash/*'),'CMS must pass through the owner guard')
 assert((await stat('public/artwork/epic-flowers.webp')).size<50000)
 assert(!(await readdir('public/artwork')).includes('mountain-guardian.webp'))
-console.log('Verified environment bindings, protected CMS routing, and lightweight replacement artwork.')
+// Long-lived caching is safe only for fonts with build-generated version URLs.
+const assets=await readdir('dist/client/_astro')
+for(const name of ['BricolageGrotesque-Variable','BricolageGrotesque-LatinExt','BricolageGrotesque-Vietnamese','JetBrainsMono-Regular','JetBrainsMono-ExtraBold','Sentient-Regular','Sentient-Bold','Sentient-Italic']){
+ const file=assets.find(file=>new RegExp('^'+name+'\\.[A-Za-z0-9_-]{8}\\.woff2$').test(file))
+ assert(file,'Missing versioned font: '+name)
+ assert.equal((await readFile('dist/client/_astro/'+file)).subarray(0,4).toString(),'wOF2','Invalid WOFF2 font: '+name)
+}
+assert(!(await readdir('dist/client/fonts')).some(file=>/\.(?:woff2?|ttf)$/.test(file)),'Do not deploy unversioned or unused public fonts')
+console.log('Verified environment bindings, protected CMS routing, lightweight artwork and versioned webfonts.')
