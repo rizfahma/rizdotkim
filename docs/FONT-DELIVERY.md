@@ -23,3 +23,14 @@ Sources: [Vite asset handling](https://vite.dev/guide/assets.html), [web.dev fon
 - Mobile WebKit and Brave Chromium: homepage has one preload/download, article has two preloads, unused subsets/code faces are not requested, extended/Vietnamese headings request their correct face, and explicit bold code requests the real weight-800 face.
 - Both engines: body font delayed 2.2 seconds leaves selected fallback geometry stable; blocked fonts leave readable text. Command dialog opens/closes through real clicks. Widths 320, 393 and 1440px fit without horizontal overflow; normal and fallback screenshots were inspected. These are browser emulation checks, not a physical iPhone or a general performance-score certification.
 - Local runtime responses: imported font has public, max-age=31536000, immutable; SSR HTML has font-src 'self'. No new reader JavaScript, font provider, paid service, credential, editor permission or database migration.
+
+
+## Live verification, 30 November 2026
+
+Production Worker version: `dd84cc80-5f31-41fd-b6a2-7cdb27242d8d`. Preview version: `149afe1a-803d-428c-8a1f-6e0db1836ced`. The application source commit is `f756dbe32449922de0b61c06ed4c189afe84f725`.
+
+Live homepage, article and legal-page responses contain versioned preload URLs and the same-origin font policy. The actual font responses have one-year immutable caching. Brave's network protocol confirmed two heading-font cache hits across returning navigations. The live export's 59 post fingerprints exactly match the pre-deployment baseline.
+
+[Archive run 46367391170](https://github.com/rizfahma/rizdotkim/actions/runs/46367391170) completed successfully. GitHub archive commit `360d4a792a07c8bc0d27ac5062a9ea272bc13ac0` and the live Pages manifest both have content hash `fc4090cb3d1683da7ee44786db33861c7c7c4acab3fee62129ba8af328c671a6`. All 59 published-version fingerprints match. The public mirror serves the new hashed Bricolage preload, its one-year font header and font-src 'self'. Verification used the immutable GitHub commit URL because its branch-addressed raw CDN response briefly retained the preceding snapshot.
+
+The retained Pages branch received only its matching public header policy in `a067eb2`; the archive job copied the public reader files. No CMS database, private draft, comment email, App credential or permission was copied. Local test browser/server sessions were closed after verification. The full design-law recheck is in DESIGN-REVIEW.md.
