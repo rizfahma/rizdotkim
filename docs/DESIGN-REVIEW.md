@@ -348,3 +348,10 @@ Re-read the entire supplied law and revisited every item in its visual, layout, 
 - Cohesion, libraries, safety and resources: use the framework's existing asset processing, without a new dependency, public runtime, permission, secret, external font request or server process. One homepage font download preserves the focused design and avoids speculative preloads. Build checks require actual WOFF2 assets with versioned URLs. CSS, preload and runtime headers were verified together.
 
 This recheck covers the full law by the changed roles and inapplicable categories above; it does not claim a new signature or a redesign. Evidence and precise test limits are in FONT-DELIVERY.md.
+
+
+## Hero subtitle hierarchy
+
+Re-read the complete supplied law and checked every point against this small change. Keep the existing Bricolage ExtraBold name, actual CMS copy, white surface and flower engraving. Separate the short lead from the follow-up prose instead of placing both in one equally sized, tightly tracked paragraph. The follow-up uses the existing licensed Sentient reading face, a deliberate measure and natural wrapping; the note stays quiet system text. No new display font, label costume, decorative quotation, kicker, gradient text, widget, split panel, frame, grid, blur, shadow, animation, logo or CTA pair is introduced. The Sentient preload now includes home because it is actual first-screen copy. All font URLs remain versioned and same-origin.
+
+The complete Astro/TypeScript build and font/environment checks pass. Mobile WebKit and Brave Chromium checks at 320, 393, 768 and 1440px confirm the two existing fonts, readable hierarchy, two purposeful preloads and no horizontal overflow. This is typography/layout work only: no content record, owner access, storage binding, comment, love or publishing workflow is changed. Screenshots were inspected for spacing, contrast, clipping, centering, whole-frame composition and retained identity. Browser emulation is not a physical-phone test.

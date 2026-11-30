@@ -34,3 +34,8 @@ Live homepage, article and legal-page responses contain versioned preload URLs a
 [Archive run 46367391170](https://github.com/rizfahma/rizdotkim/actions/runs/46367391170) completed successfully. GitHub archive commit `360d4a792a07c8bc0d27ac5062a9ea272bc13ac0` and the live Pages manifest both have content hash `fc4090cb3d1683da7ee44786db33861c7c7c4acab3fee62129ba8af328c671a6`. All 59 published-version fingerprints match. The public mirror serves the new hashed Bricolage preload, its one-year font header and font-src 'self'. Verification used the immutable GitHub commit URL because its branch-addressed raw CDN response briefly retained the preceding snapshot.
 
 The retained Pages branch received only its matching public header policy in `a067eb2`; the archive job copied the public reader files. No CMS database, private draft, comment email, App credential or permission was copied. Local test browser/server sessions were closed after verification. The full design-law recheck is in DESIGN-REVIEW.md.
+
+
+## Homepage subtitle update
+
+The homepage now uses Sentient for the follow-up introduction, as well as Bricolage for its name. It therefore intentionally preloads those two first-screen fonts. The earlier one-font homepage check describes the previous sans subtitle. Unused subsets and code fonts still load on demand; the automatic versioned caching and optional reading fallback remain unchanged.

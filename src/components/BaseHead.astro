@@ -6,7 +6,7 @@ import displayFont from '../assets/fonts/BricolageGrotesque-Variable.woff2?url'
 import readingFont from '../assets/fonts/Sentient-Regular.woff2?url'
 interface Props { title:string;description:string;siteName?:string;seo?:SeoData;article?:{title:string;date:Date;image?:string} }
 const {title,description,siteName=SITE.TITLE,seo,article}=Astro.props
-const articleFont=/^\/(blog|projects|legal)\/.+/.test(Astro.url.pathname)
+const usesReadingFont=Astro.url.pathname==='/'||/^\/(blog|projects|legal)\/.+/.test(Astro.url.pathname)
 const origin=Astro.site?.origin||'https://riz.kim'
 const canonicalOrigin=origin==='https://preview.riz.kim'?'https://riz.kim':origin
 const image=await publicSeoImage(seo?.image||article?.image,origin)
@@ -38,5 +38,5 @@ const schema=article?{'@context':'https://schema.org','@type':'BlogPosting','@id
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link rel="alternate" type="application/rss+xml" title="Rizqi Fahma’s blog" href={new URL("rss.xml", Astro.site)} />
 <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
-{articleFont && <link rel="preload" href={readingFont} as="font" type="font/woff2" crossorigin />}
+{usesReadingFont && <link rel="preload" href={readingFont} as="font" type="font/woff2" crossorigin />}
 <script src="../scripts/analytics.ts"></script>
