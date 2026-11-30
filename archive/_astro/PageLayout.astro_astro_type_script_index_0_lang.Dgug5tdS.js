@@ -1,1 +1,1 @@
-import"./site.B3RDQYSn.js";
+import"/_astro/site.B3RDQYSn.js";
