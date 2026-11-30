@@ -1628,7 +1628,13 @@
         "engagementKey": "1-buku-sebulan",
         "id": "01M8JZZ6XABR2K44DE6YYBPTYP",
         "path": "/blog/1-buku-sebulan/",
-        "seo": null,
+        "seo": {
+          "canonical": null,
+          "description": null,
+          "image": null,
+          "noIndex": false,
+          "title": null
+        },
         "slug": "1-buku-sebulan"
       },
       {
