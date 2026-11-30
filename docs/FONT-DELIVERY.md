@@ -39,3 +39,7 @@ The retained Pages branch received only its matching public header policy in `a0
 ## Homepage subtitle update
 
 The homepage now uses Sentient for the follow-up introduction, as well as Bricolage for its name. It therefore intentionally preloads those two first-screen fonts. The earlier one-font homepage check describes the previous sans subtitle. Unused subsets and code fonts still load on demand; the automatic versioned caching and optional reading fallback remain unchanged.
+
+## Unified introduction for the approved production reader design
+
+The three homepage introduction lines now use one system sans family. The lead and follow-up are 18px desktop / 17px mobile; the supporting paragraph is 16px. The lead uses 600 weight and the remaining copy 400. The homepage returns to one purposeful preload (Bricolage for its actual heading); Sentient remains available and preloaded on article/project/legal reading pages. No font is added, replaced or remotely requested for this change.

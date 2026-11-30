@@ -1,6 +1,6 @@
 # A focused reading experience
 
-The hero subtitle fix is on production. The broader button and reading direction is an actual Astro implementation for preview.riz.kim, on codex/boardui-reading-experience. It keeps the existing pages, artwork, posts, comments, love storage, editor and navigation.
+The BoardUI-inspired button and reading direction is approved for production. It keeps the existing pages, artwork, posts, comments, love storage, editor and navigation. The preview is a separate CMS environment, so production content is retained rather than replaced with a preview database.
 
 ## Design decisions
 
@@ -8,7 +8,7 @@ Use the free [BoardUI Button](https://github.com/BoardUI/boardui/blob/main/compo
 
 Only primary actions use the blue material. Utility controls use matching pale glass-like surfaces; no per-button blur, WebGL, looping effect, hover lift, background glow or new client framework is needed. Read-entry navigation is a clear text link, and Save/Saved labels expose a feature that was previously icon-only. The latest real post gets a stronger title and its actual summary, without a fabricated activity metric.
 
-The hero preserves the owner's CMS wording. The short lead uses quiet system text; the follow-up uses the blog's existing Sentient reading face and a deliberate line measure; the supporting note stays smaller. Bricolage ExtraBold remains the name/title face. Both fonts are already self-hosted, versioned and cached.
+The owner requested the three introduction lines from the preview. Those exact lines are published through EmDash, and remain editable there. All three use the same system sans-serif family: 18px for the first two lines and 16px for the supporting paragraph on desktop, 17px and 16px on mobile. The opening line keeps its 600 weight; the other two use 400. Bricolage ExtraBold remains the name/title face. The homepage no longer preloads Sentient because its introduction does not use it. Articles retain their existing reading face. No font asset was added.
 
 ## Continue reading
 

@@ -160,9 +160,10 @@ body:has(.comment-form:focus-within) .reader-dock{visibility:hidden;pointer-even
 /* Bricolage's proportional display needs more air than the previous mono. */
 .personal-hero h1{letter-spacing:-.025em}
 
-/* The introduction is prose, with a short lead and an unhurried reading measure. */
+/* One quiet sans voice throughout the introduction; weight distinguishes the lead. */
 .hero-bio{margin-top:28px;max-width:650px;font-size:inherit;line-height:inherit;letter-spacing:normal;overflow-wrap:break-word}
-.hero-bio-lead{font:600 16px/1.6 var(--font-sans);letter-spacing:normal;color:#343841}
-.hero-bio-followup{font:400 clamp(24px,2.4vw,30px)/1.6 Sentient,Charter,Georgia,"Times New Roman",serif;letter-spacing:-.012em;max-width:38ch;color:#3e424b;margin-top:10px;text-wrap:pretty}
-.hero-note{font-size:15px;line-height:1.85;letter-spacing:normal;color:#62626b;max-width:48ch;margin-top:23px}
-@media(max-width:600px){.hero-bio{margin-top:24px}.hero-bio-lead{font-size:15px}.hero-bio-followup{font-size:22px;line-height:1.65;max-width:33ch;margin-top:8px}.hero-note{font-size:14px;line-height:1.85;max-width:40ch;margin-top:22px}.hero-bottom{margin-top:24px}}
+.hero-bio-lead,.hero-bio-followup,.hero-note{font-family:var(--font-sans);letter-spacing:normal}
+.hero-bio-lead{font-size:18px;font-weight:600;line-height:1.65;color:#343841}
+.hero-bio-followup{font-size:18px;font-weight:400;line-height:1.65;max-width:48ch;color:#3e424b;margin-top:4px;text-wrap:pretty}
+.hero-note{font-size:16px;font-weight:400;line-height:1.8;color:#62626b;max-width:49ch;margin-top:20px}
+@media(max-width:600px){.hero-bio{margin-top:24px}.hero-bio-lead,.hero-bio-followup{font-size:17px;line-height:1.65}.hero-bio-followup{max-width:35ch;margin-top:4px}.hero-note{font-size:16px;line-height:1.8;max-width:40ch;margin-top:18px}.hero-bottom{margin-top:24px}}
