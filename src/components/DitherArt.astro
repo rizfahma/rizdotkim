@@ -8,6 +8,8 @@ const width=Math.max(1,Math.round((artwork?.width||800)*scale))
 const height=Math.max(1,Math.round((artwork?.height||800)*scale))
 const source=artwork?.provider==='local'?new URL('/_emdash/api/media/file/'+artwork.meta?.storageKey,Astro.url.origin).href:undefined
 const linked=artwork?.provider==='external'?artwork.src:undefined
-const loading=hero?'eager':'lazy'
+// Both prints sit in the first viewport. Discover them with the HTML, at low
+// priority, instead of waiting for lazy-image layout after the text has painted.
+const loading='eager'
 ---
-<figure class:list={["dither-art", { "hero-art":hero }]} aria-hidden="true">{source?<Image src={source} width={width} height={height} alt="" quality={75} format="webp" widths={[320,480,800].filter(w=>w<=width)} sizes={hero?"(max-width: 600px) 460px, 800px":"(max-width: 600px) 210px, 340px"} loading={loading} fetchpriority="low" decoding="async" />:linked?<img src={linked} width={width} height={height} alt="" loading={loading} fetchpriority="low" decoding="async" referrerpolicy="no-referrer" />:<img src={hero ? "/artwork/epic-flowers.webp" : "/artwork/forest-guardian.webp"} width="480" height="480" alt="" loading={loading} decoding="async" />}</figure>
+<figure class:list={["dither-art", { "hero-art":hero }]} aria-hidden="true">{source?<Image src={source} width={width} height={height} alt="" quality={55} format="webp" widths={[320,480,800].filter(w=>w<=width)} sizes={hero?"(max-width: 600px) 460px, 800px":"(max-width: 600px) 210px, 340px"} loading={loading} fetchpriority="low" decoding="async" />:linked?<img src={linked} width={width} height={height} alt="" loading={loading} fetchpriority="low" decoding="async" referrerpolicy="no-referrer" />:<img src={hero ? "/artwork/epic-flowers.webp" : "/artwork/forest-guardian.webp"} width="480" height="480" alt="" loading={loading} fetchpriority="low" decoding="async" />}</figure>

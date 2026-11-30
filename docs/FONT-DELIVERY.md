@@ -43,3 +43,7 @@ The homepage now uses Sentient for the follow-up introduction, as well as Bricol
 ## Unified introduction for the approved production reader design
 
 The three homepage introduction lines now use one system sans family. The lead and follow-up are 18px desktop / 17px mobile; the supporting paragraph is 16px. The lead uses 600 weight and the remaining copy 400. The homepage returns to one purposeful preload (Bricolage for its actual heading); Sentient remains available and preloaded on article/project/legal reading pages. No font is added, replaced or remotely requested for this change.
+
+## Smaller delivery of the actual heading weight
+
+The current 800-weight headings now have a dedicated 38,320-byte Latin face, derived from the existing 76,868-byte variable source. Its original optical-size axis and all 268 glyphs remain; instantiated outlines and horizontal metrics match at six optical sizes. The original variable source, other weights and language subsets remain available. The footer name and reading reminder reuse weight 800 so normal-page reading does not download a second weight range. Public and comment-admin preloads use the new versioned asset. Its OFL is unchanged. Reproduction uses the optional pinned maintainer recipe in scripts/optimize-display-font.py; the regular build has no new dependency. Mobile measurements and font-request checks are in MOBILE-PERFORMANCE.md.
