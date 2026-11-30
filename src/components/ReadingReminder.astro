@@ -1,0 +1,7 @@
+---
+import Icon from '@components/Icon.astro'
+---
+<aside class="reading-reminder" data-reading-reminder aria-label="Your unfinished reading" hidden>
+ <div><a href="/blog/" data-resume-link><span>Continue reading</span><strong data-resume-title></strong><Icon name="arrow-right" /></a><p data-resume-progress></p></div>
+ <button class="icon-button" type="button" data-dismiss-reading aria-label="Dismiss reading reminder"><Icon name="close" /></button>
+</aside>

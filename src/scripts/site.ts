@@ -1,11 +1,12 @@
 import "./loves"
+import {syncReadingReminder,dismissReadingReminder} from "./reading-memory"
 const toast = document.querySelector<HTMLElement>("[data-toast]")
 let toastTimeout: ReturnType<typeof setTimeout>
 function announce(message: string) { if (!toast) return; toast.textContent = message; toast.hidden = false; clearTimeout(toastTimeout); toastTimeout = setTimeout(() => { toast.hidden = true }, 2800) }
 function savedPosts(): string[] { try { const values: unknown = JSON.parse(localStorage.getItem("riz:saved-posts") || "[]"); return Array.isArray(values) ? values.filter((value): value is string => typeof value === "string") : [] } catch { return [] } }
 function syncSaved() {
   const saved = savedPosts()
-  document.querySelectorAll<HTMLButtonElement>("[data-save-post]").forEach(button => { button.hidden = false; const active = saved.includes(button.dataset.savePost!); button.setAttribute("aria-pressed", String(active)); button.title = active ? "Remove from saved" : "Save for later" })
+  document.querySelectorAll<HTMLButtonElement>("[data-save-post]").forEach(button => { button.hidden = false; const active = saved.includes(button.dataset.savePost!); button.setAttribute("aria-pressed", String(active)); button.title = active ? "Remove from saved" : "Save for later";button.setAttribute("aria-label",button.title);const label=button.querySelector<HTMLElement>("[data-save-label]");if(label)label.textContent=active?"Saved":"Save" })
   const list = document.querySelector<HTMLElement>("[data-saved-list]")
   if (list) {
     let count = 0
@@ -16,6 +17,9 @@ function syncSaved() {
 }
 document.addEventListener("riz:notify", event => { if (event instanceof CustomEvent && typeof event.detail === "string") announce(event.detail) })
 syncSaved()
+syncReadingReminder()
+window.addEventListener("storage",syncReadingReminder)
+document.querySelector("[data-dismiss-reading]")?.addEventListener("click",dismissReadingReminder)
 window.addEventListener("storage", syncSaved)
 document.querySelectorAll<HTMLElement>("[data-share-post]").forEach(button => { button.hidden = false })
 document.addEventListener("click", async event => {

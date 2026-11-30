@@ -1,0 +1,69 @@
+/* Button material inspired by BoardUI's MIT-licensed Button and theme tokens.
+   Adapted to the existing Astro controls, with 44px touch targets and no runtime. */
+body:not(:has(.admin-page)){
+ --control-ink:#303b4c;--control-fill:#f7faff;--control-hover:#edf3fc;
+ --control-selected:#e3edfd;--control-edge:#ccd6e5;--control-radius:10px;
+ --control-surface:linear-gradient(180deg,#fff 0%,#f3f7fc 100%);
+ --action-surface:linear-gradient(180deg,#2b69d2 0%,#1c50ae 100%);
+ --action-hover:linear-gradient(180deg,#255cbd 0%,#194592 100%);
+}
+body :where(.button,.icon-button,.command-trigger,.pagination button,.reset-filters,.comment-reply,.love-button,.back-to-top,.search-field>button,.empty-state>button,.post-save){
+ background:var(--control-surface);border-color:var(--control-edge);border-radius:var(--control-radius);
+ box-shadow:inset 0 1px 0 #ffffffd9,0 1px 2px #233c5d0b;
+ color:var(--control-ink);transition:background-color .16s,border-color .16s,color .16s;
+}
+body :where(.button,.icon-button,.command-trigger,.pagination button,.reset-filters,.comment-reply,.love-button,.back-to-top,.search-field>button,.empty-state>button,.post-save):hover:not(:disabled){
+ background:linear-gradient(180deg,#f8fbff,#e8f0fc);border-color:#b8c9e1;
+ color:#1c3558;box-shadow:inset 0 1px 0 #ffffffd9,0 1px 2px #233c5d0b;transform:none;
+}
+body .button-primary,body .button-primary:hover:not(:disabled){
+ color:#fff;border-color:#1a4d9f;background:var(--action-surface);
+ box-shadow:inset 0 1px 0 #ffffff66,inset 0 -1px 0 #123d921f,0 2px 2px #264c8b12;
+}
+body .button-primary:hover:not(:disabled){background:var(--action-hover);border-color:#183f88}
+body .button-primary:active{background:linear-gradient(180deg,#1d50ac,#173e86)}
+body :where(.button,.icon-button,.post-save,.command-trigger,.love-button,.back-to-top):focus-visible{outline:2px solid #426da8;outline-offset:3px}
+body .more-menu>summary{background:var(--control-surface);border-color:var(--control-edge);box-shadow:inset 0 1px 0 #ffffffd9,0 1px 2px #233c5d0b}
+body .more-menu[open]>summary,body :where(.icon-button,.post-save,.love-button)[aria-pressed=true]{background:linear-gradient(180deg,#edf4ff,#deebff);border-color:#a9c0e0;color:#214f91}
+body .post-read{padding:6px 0;background:none;border:0;border-radius:4px;box-shadow:none;min-height:44px;gap:8px;color:#3c4b60;font-weight:600}
+body .post-read:hover{background:none;border:0;box-shadow:none;color:#164f9c}
+body .post-read>.icon{width:17px;height:17px}
+body .post-save{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 11px;border:1px solid var(--control-edge);font:600 12px/20px var(--font-sans);white-space:nowrap}
+body .post-save>.icon{width:17px;height:17px;flex:0 0 17px}
+body .post-save[aria-pressed=true]>.icon{fill:currentColor;stroke:currentColor}
+body .post-row{border-bottom-color:#ebeff4;transition:background-color .16s}
+body .post-row:focus-within,body .post-row:hover{background:#fafcff}
+body .post-actions{justify-content:space-between}
+body .post-utilities{flex-wrap:wrap;row-gap:8px}
+body .post-utilities .icon-button,body .post-utilities .love-button{min-height:44px;height:44px}
+body .post-utilities .icon-button{width:44px}
+.hero-latest{grid-template-columns:minmax(0,1fr) 24px;gap:10px 18px;max-width:470px}
+.hero-latest>strong{font-size:20px;line-height:1.45;letter-spacing:-.02em}
+.hero-latest>small{grid-column:1/-1;font:400 14px/1.75 var(--font-sans);color:#626b77}
+.hero-latest>.icon{margin-top:4px}
+.reading-reminder{display:flex;gap:20px;align-items:flex-start;margin:0 0 36px;padding:24px 0;background:none}
+.reading-reminder>div{min-width:0;flex:1}
+.reading-reminder a{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:4px 16px;align-items:center;min-height:44px}
+.reading-reminder a>span{font:500 13px/1.6 var(--font-sans);color:#52637b;grid-column:1/-1}
+.reading-reminder strong{font:750 21px/1.45 var(--font-display);letter-spacing:-.015em;overflow-wrap:anywhere}
+.reading-reminder a>.icon{width:18px;height:18px;color:#41648f}
+.reading-reminder p{font:400 12px/1.6 var(--font-sans);color:#626b77;margin-top:10px}
+body .reading-reminder>.icon-button{width:44px;height:44px;min-height:44px;margin-top:4px}
+@media(max-width:600px){
+ body .post-actions{align-items:center;gap:12px;flex-wrap:wrap}
+ body .post-utilities{gap:6px}
+ .hero-latest{margin-top:10px;max-width:100%;gap:10px 16px}
+ .hero-latest>strong{font-size:18px;line-height:1.45}
+ .hero-latest>small{font-size:13px;line-height:1.75;max-width:45ch}
+ .hero-bottom>div{max-width:none}
+ .reading-reminder{margin-bottom:25px;padding-top:10px}
+ .reading-reminder strong{font-size:18px}
+ body .site-header .icon-button{height:44px;min-height:44px;width:44px}
+}
+@media(prefers-reduced-motion:reduce){body :where(.button,.post-row,.post-save,.post-read){transition:none}}
+@media(forced-colors:active){body .button-primary{background:ButtonFace;color:ButtonText;border-color:ButtonText}}
+@media print{.reading-reminder{display:none!important}}
+
+body .command-trigger,body .command-close{min-height:44px}body .command-close{min-width:44px}
+
+.personal-hero .reading-reminder{max-width:600px;padding:18px 0 0;margin:16px 0 0}.personal-hero .reading-reminder strong{font-size:18px}.personal-hero .reading-reminder p{margin-top:6px}
