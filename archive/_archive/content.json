@@ -192,17 +192,12 @@
           "all_entries_label": "All entries",
           "artwork": {
             "alt": "",
-            "filename": "epic-flowers.webp",
+            "filename": "geometric-engine-v1.webp",
             "height": 480,
-            "id": "01M8KCGV57KTDWCSBH8WFGC6ZK",
-            "meta": {
-              "blurhash": null,
-              "caption": null,
-              "dominantColor": null,
-              "storageKey": "01M8KCGV5797JVP9P84DVNKXDV.01M8KCGVSWDBPW7S7ME0FWH8S3.webp"
-            },
+            "id": "",
             "mimeType": "image/webp",
-            "provider": "local",
+            "provider": "external",
+            "src": "https://riz.kim/artwork/geometric-engine-v1.webp",
             "width": 480
           },
           "bio_followup": "But I don’t smoke.",
@@ -24311,10 +24306,6 @@
   },
   "format": 1,
   "media": [
-    {
-      "key": "01M8KCGV5797JVP9P84DVNKXDV.01M8KCGVSWDBPW7S7ME0FWH8S3.webp",
-      "url": "/media/01M8KCGV5797JVP9P84DVNKXDV.01M8KCGVSWDBPW7S7ME0FWH8S3.webp"
-    },
     {
       "key": "01M8M0JV28NVZZV6DF9TME9PFH.01M8M0JVJYEM26XSYZ0C55X0PJ.jpeg",
       "url": "/media/01M8M0JV28NVZZV6DF9TME9PFH.01M8M0JVJYEM26XSYZ0C55X0PJ.jpeg"
