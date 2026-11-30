@@ -4,6 +4,7 @@ import {contentList} from '../lib/site-content'
 import {siteMenu} from '../lib/navigation'
 import {seoRows} from '../lib/seo-store'
 import {postIdentity,nativePostId} from '../../shared/post-identity'
+import {archivePostVersion} from '../../shared/archive-version.mjs'
 const fields:Record<string,string[]>={
  posts:['title','summary','content','date','tags','artwork','show_artwork'],
  homepage:['title','bio_lead','bio_followup','introduction','browse_label','latest_label','since_label','recent_heading','all_entries_label','explore_label','meta_description','artwork','show_artwork'],
@@ -43,6 +44,7 @@ export const GET:APIRoute=async({cache})=>{
  const cleanMenu=(items:typeof menus[number]):unknown[]=>items.map(m=>({label:m.label,url:m.url,target:m.target,children:cleanMenu(m.children)}))
  const routes=[...new Set(['/',...Object.values(collections).flatMap(es=>es.flatMap(e=>e.path?[e.path]:[])), '/search/','/saved/','/404/'])].sort()
  const snapshot={format:1,site:'https://riz.kim',collections,menus:Object.fromEntries(menuNames.map((n,i)=>[n,cleanMenu(menus[i])])),routes,media:[...mediaKeys].filter(k=>/^[A-Za-z0-9_.-]+$/.test(k)&&!k.includes('..')).sort().map(key=>({key,url:'/media/'+key})),redirects:redirects.results.filter(r=>r.is_pattern===0&&[301,302,303,307,308].includes(r.type)&&publicPath(r.source)&&publicPath(r.destination)).map(r=>({source:r.source,destination:r.destination,status:r.type}))}
+ Object.assign(snapshot,{versions:Object.fromEntries(await Promise.all(collections.posts.map(async post=>[post.id,await archivePostVersion(post.slug,post.data,post.seo)])))})
  cache.set({maxAge:0,swr:0})
  return new Response(JSON.stringify(snapshot),{headers:{'Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow','Cache-Control':'no-store'}})
 }

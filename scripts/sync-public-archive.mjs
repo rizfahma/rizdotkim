@@ -130,7 +130,7 @@ export async function sync(){
  const contentHash=hash([...files].sort(([a],[b])=>a.localeCompare(b)).map(([name,body])=>name+':'+hash(body)).join('\n'))
  let previous;try{previous=JSON.parse(await fs.readFile(path.join(destination,'_archive/manifest.json'),'utf8'))}catch{}
  if(previous?.contentHash===contentHash){console.log('Public archive is already current. No files or deployment changed.');return{changed:false,...previous}}
- const manifest={format:1,source:snapshot.site,contentHash,syncedAt:new Date().toISOString(),posts:snapshot.collections.posts.length,pages:snapshot.routes.length,files:files.size+1,bytes,comments:Object.values(conversations).reduce((n,c)=>n+c.length,0),externalMediaFailures:optionalFailures.length}
+ const manifest={format:1,source:snapshot.site,contentHash,versions:snapshot.versions||{},syncedAt:new Date().toISOString(),posts:snapshot.collections.posts.length,pages:snapshot.routes.length,files:files.size+1,bytes,comments:Object.values(conversations).reduce((n,c)=>n+c.length,0),externalMediaFailures:optionalFailures.length}
  files.set('_archive/manifest.json',Buffer.from(JSON.stringify(manifest,null,2)+'\n'))
  await fs.rm(temporary,{recursive:true,force:true});await fs.mkdir(temporary,{recursive:true})
  for(const[name,body]of files){const file=path.resolve(temporary,name);if(!file.startsWith(temporary+path.sep))throw Error('Unsafe archive output');await fs.mkdir(path.dirname(file),{recursive:true});await fs.writeFile(file,body)}

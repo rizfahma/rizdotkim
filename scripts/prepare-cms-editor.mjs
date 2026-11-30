@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto'
 import {pageEditorGroups,pageEditorValue} from '../shared/page-editor.mjs'
 import * as draftRecovery from '../shared/draft-recovery.mjs'
 import * as editorToolbar from '../shared/editor-toolbar.mjs'
+import * as archiveStatusUI from '../shared/archive-status-ui.mjs'
 const require=createRequire(import.meta.url),dist=path.dirname(require.resolve('@emdash-cms/admin'))
 const pkg=JSON.parse(await fs.readFile(path.join(dist,'../package.json'),'utf8'))
 if(pkg.version!=='1.6.0')throw Error('Review the focused editor adapter before upgrading @emdash-cms/admin '+pkg.version)
@@ -26,6 +27,7 @@ if(source.includes(start))for(const[from,to]of [
 if(source.includes(start)&&!source.includes('rizAfterEditorDialogClosed'))original=original.replace('onSuccess: (result, variables) => {\n\t\t\trizDraftCreated(collection, pickerLocale, currentUser?.id, result, variables);','onSuccess: (result) => {')
 if(source.includes(start)&&!source.includes('rizDraftCreatePayload'))original=original.replace('mutationFn: (data) => createContent(collection, {\n\t\t\t...data,\n\t\t\tlocale: pickerLocale','mutationFn: (data) => createContent(collection, {\n\t\t\t...rizDraftCreatePayload(data, collection, currentUser?.id),\n\t\t\tlocale: pickerLocale')
 if(source.includes(start)&&!source.includes('rizDraftCreatePayload'))original=original.replace('\n\t\t\t});\n\t\t\t});\n\t\t},\n\t\tonError: (error) => {\n\t\t\ttoastManager.add({\n\t\t\t\ttitle: _t4({\n\t\t\t\t\tid: "+Ya+b9",','\n\t\t\t});\n\t\t\t}, variables);\n\t\t},\n\t\tonError: (error) => {\n\t\t\ttoastManager.add({\n\t\t\t\ttitle: _t4({\n\t\t\t\t\tid: "+Ya+b9",')
+if(source.includes(start))original=original.replace('}), rizDraftRecoveryNotice(rizRecovery), saveError && /* @__PURE__ */ jsx(EditorSaveError, {','}), saveError && /* @__PURE__ */ jsx(EditorSaveError, {')
 const edits=[
  ['mutationFn: (data) => createContent(collection, {\n\t\t\t...data,\n\t\t\tlocale: pickerLocale','mutationFn: (data) => createContent(collection, {\n\t\t\t...rizDraftCreatePayload(data, collection, currentUser?.id),\n\t\t\tlocale: pickerLocale'],
  ['\n\t\t\t});\n\t\t},\n\t\tonError: (error) => {\n\t\t\ttoastManager.add({\n\t\t\t\ttitle: _t4({\n\t\t\t\t\tid: "+Ya+b9",','\n\t\t\t});\n\t\t\t}, variables);\n\t\t},\n\t\tonError: (error) => {\n\t\t\ttoastManager.add({\n\t\t\t\ttitle: _t4({\n\t\t\t\t\tid: "+Ya+b9",'],
@@ -40,7 +42,7 @@ const edits=[
  });
  React$1.useEffect(() => {\n\t\tif (room || isNew || !onAutosave || !item?.id || hasUnsupportedPortableTextMarks || isPublishing || readOnly || isViewing || fieldsLoading) return;`],
  ['rejectedAutosaveState,\n\t\thasSaveConflict,\n\t\troom','rejectedAutosaveState,\n\t\thasSaveConflict,\n\t\trizRecovery.resume,\n\t\troom'],
- ['}), saveError && /* @__PURE__ */ jsx(EditorSaveError, {','}), rizDraftRecoveryNotice(rizRecovery), saveError && /* @__PURE__ */ jsx(EditorSaveError, {'],
+ ['}), saveError && /* @__PURE__ */ jsx(EditorSaveError, {','}), rizDraftRecoveryNotice(rizRecovery), collection === \"posts\" && !isViewing && React$1.createElement(rizArchiveSync,{key:item?.id||\"new\",postEditor:true,item,refreshToken:String(autosaveCompletionToken)+JSON.stringify(item?.seo)}), saveError && /* @__PURE__ */ jsx(EditorSaveError, {'],
  ['const saveButton = /* @__PURE__ */ jsx(SaveButton, {\n\t\tannounce: false,','const saveButton = /* @__PURE__ */ jsx(SaveButton, {\n\t\t"data-riz-save": "",\n\t\tannounce: false,'],
  ['href: liveViewUrl,\n\t\t\t\t\texternal: true,','href: liveViewUrl,\n\t\t\t\t\t"data-riz-live-view": "",\n\t\t\t\t\texternal: true,'],
  ['const urlPatternValid = !urlPattern || urlPattern.includes("{slug}") && !urlPatternSharesSegment;','const urlPatternValid = urlPattern === collection?.urlPattern || !urlPattern || urlPattern.includes("{slug}") && !urlPatternSharesSegment;'],
@@ -68,7 +70,7 @@ const hash=createHash('sha256').update(original).digest('hex')
 if(hash!=='65c22d484ac49b8a57918aff26c02bb6380922810e2e5c137153dc1ed2d9566c')throw Error('EmDash editor source changed; review the focused editor adapter before building.')
 let prepared=original
 for(const[from,to]of edits){if(prepared.split(from).length!==2)throw Error('Editor adapter anchor is missing or ambiguous: '+from.slice(0,90));prepared=prepared.replace(from,to)}
-prepared+='\n'+start+'\n'+pageEditorGroups.toString()+'\n'+pageEditorValue.toString()+'\n'+Object.values({...draftRecovery,...editorToolbar}).map(fn=>fn.toString()).join('\n')+'\n'+String.raw`
+prepared+='\n'+start+'\n'+pageEditorGroups.toString()+'\n'+pageEditorValue.toString()+'\n'+Object.values({...draftRecovery,...editorToolbar,...archiveStatusUI}).map(fn=>fn.toString()).join('\n')+'\n'+String.raw`
 function rizFixedPermalink(collection,slug){return ['homepage','site_settings','experience'].includes(collection)||(collection==='pages'&&['about','work','projects','blog','search','saved','404'].includes(slug))}
 function rizPermalinkHelp(collection,slug,original){
  const fixed=rizFixedPermalink(collection,original)
@@ -77,7 +79,7 @@ function rizPermalinkHelp(collection,slug,original){
 }
 function rizOwnerGuide(){
  const h=React$1.createElement
- return h('section',{className:'riz-owner-guide','aria-label':'Blog operating guide'},h('strong',null,'Your blog, from your phone.'),h('p',null,'Writing, publishing, URLs, images, comments and SEO in one private guide. SEO settings on live entries save directly, separately from body drafts.'),h('div',null,h('a',{href:'/admin/guide/'},'Open operating guide'),h('a',{href:'/admin/guide/?audit=1#seo-audit'},'Check published SEO')))
+ return h('section',{className:'riz-owner-guide','aria-label':'Blog operating guide'},h('strong',null,'Your blog, from your phone.'),h('p',null,'Writing, publishing, URLs, images, comments and SEO in one private guide. SEO settings on live entries save directly, separately from body drafts.'),h('div',null,h('a',{href:'/admin/guide/'},'Open operating guide'),h('a',{href:'/admin/guide/?audit=1#seo-audit'},'Check published SEO')),h(rizArchiveSync,{}))
 }
 function rizRenderPageEditorFields(collection,item,fields,values,render){
  const groups=pageEditorGroups(collection,item,fields,values)

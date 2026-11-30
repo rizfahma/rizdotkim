@@ -3,7 +3,7 @@
 // file so standalone API type checks do not import Astro DOM globals.
 interface __BaseEnv_Env {
 	SITE_URL: string;
-	ARCHIVE_SYNC?: Fetcher & { changed(): Promise<{queued:boolean}>; status(): Promise<{enabled:boolean;pending:boolean;running:boolean;attempts:number;lastSuccess:number|null;lastError:string|null}> };
+	ARCHIVE_SYNC?: Fetcher & { changed(): Promise<{queued:boolean}>; retry():Promise<{queued:boolean;retryAfter?:number;running?:boolean;disabled?:boolean}>; status(): Promise<{enabled:boolean;pending:boolean;running:boolean;attempts:number;lastSuccess:number|null;lastError:string|null;nextAttempt?:number|null;proofs?:import('./workers/public-archive/proofs').ArchiveProofs;proofError?:boolean;checkedAt?:number|null}> };
 	LOVES_BACKEND?: string;
 	COMMENT_NOTIFICATIONS?: Fetcher;
 	SESSION: KVNamespace;

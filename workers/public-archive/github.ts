@@ -1,5 +1,6 @@
 import {createPrivateKey} from 'node:crypto'
 import {SignJWT,importPKCS8} from 'jose'
+import {readArchiveProofs} from './proofs.ts'
 const api='https://api.github.com',repo='rizfahma/rizdotkim',workflow='public-archive.yml'
 type Credentials={GITHUB_APP_ID:string;GITHUB_INSTALLATION_ID:string;GITHUB_REPOSITORY_ID:string;GITHUB_APP_PRIVATE_KEY:string}
 async function json(response:Response){
@@ -25,5 +26,6 @@ export class GitHubJobs {
  }
  private async call(path:string,method='GET',body?:unknown){const token=await this.token();const response=await this.request(api+'/repos/'+repo+'/actions/workflows/'+workflow+path,{method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','User-Agent':'rizdotkim-archive-sync','X-GitHub-Api-Version':'2026-03-10',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)});if(!response.ok){await response.body?.cancel();this.cached=null;throw Error('github_workflow_failed')}return response}
  async dispatch(signal:string){const response=await this.call('/dispatches','POST',{ref:'main',inputs:{signal}});await response.body?.cancel()}
+ async proofs(){return readArchiveProofs(this.request)}
  async find(signal:string){const response=await this.call('/runs?event=workflow_dispatch&branch=main&per_page=30');const data=await json(response) as {workflow_runs?:{display_title:string;status:string;conclusion:string|null}[]};return data.workflow_runs?.find(r=>r.display_title==='Public archive sync '+signal)||null}
 }
