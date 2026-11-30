@@ -50,7 +50,7 @@ async function asset(input,base=source,stack=new Set()){
    for(const[from,to]of replacements)css=css.replaceAll(from,to);body=Buffer.from(css)
   }else if(/javascript/.test(result.type)||url.pathname.endsWith('.js')){
    let js=body.toString();const [imports]=parse(js);const replacements=[]
-   for(const imp of imports)if(imp.n&&/^(?:\.?\.?\/|https?:)/.test(imp.n))replacements.push([imp.n,await asset(imp.n,url,nextStack)])
+   for(const imp of imports){const ref=imp.specifier;if(ref&&!imp.typeOnly&&!imp.glob&&/^(?:\.?\.?\/|https?:)/.test(ref))replacements.push([ref,await asset(ref,url,nextStack)])}
    for(const[from,to]of replacements)js=js.replaceAll(from,to);body=Buffer.from(js)
   }
   bytes+=body.length;if(bytes>totalLimit)throw Error('Archive exceeds total size budget')
@@ -59,7 +59,7 @@ async function asset(input,base=source,stack=new Set()){
 }
 async function parallel(items,fn,concurrency=4){let index=0;await Promise.all(Array.from({length:Math.min(concurrency,items.length)},async()=>{while(index<items.length){const item=items[index++];await fn(item)}}))}
 export async function sync(){
- await init
+ await init()
  const snapshot=JSON.parse((await fetchPublic('/public-content-v1.json')).body.toString())
  if(snapshot.format!==1||snapshot.site!=='https://riz.kim'||!snapshot.collections?.posts?.length||!Array.isArray(snapshot.routes))throw Error('Published content manifest is missing or invalid')
  const serial=JSON.stringify(sorted(snapshot),null,2)+'\n'
