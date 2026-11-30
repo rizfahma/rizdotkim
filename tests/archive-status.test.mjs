@@ -10,8 +10,9 @@ assert.notEqual(original,await archivePostVersion('example',{title:'Published up
 assert.notEqual(original,await archivePostVersion('renamed',{title:'Public',content:[{text:'Visible',_key:'a'}]},null))
 assert.notEqual(original,await archivePostVersion('example',{title:'Public',content:[{text:'Visible',_key:'a'}]},{title:'Public search title'}))
 let requests=[]
-const proofs=await readArchiveProofs(async function(url,options){assert.equal(this,undefined);requests.push(url);assert.equal(options.headers.Authorization,undefined);assert.equal(options.redirect,'error');return Response.json({format:1,source:'https://riz.kim',contentHash:a,syncedAt:'2026-11-30T02:00:00Z',versions:{[id]:b}})})
+const proofs=await readArchiveProofs(async function(url,options){assert.equal(this,undefined);requests.push(url);assert.equal(options.headers.Authorization,undefined);assert.equal(options.redirect,'manual');return Response.json({format:1,source:'https://riz.kim',contentHash:a,syncedAt:'2026-11-30T02:00:00Z',versions:{[id]:b}})})
 assert.equal(proofs.github.versions[id],b);assert.equal(proofs.pages.hash,a);assert.equal(requests.length,2)
+assert.deepEqual(await readArchiveProofs(async()=>new Response(null,{status:302,headers:{Location:'https://unrelated.example'}})),{github:null,pages:null},'Redirected manifests are never followed')
 const invalid=await readArchiveProofs(async()=>Response.json({format:1,source:'https://unrelated.example',contentHash:a,syncedAt:'2026-11-30T02:00:00Z',versions:{[id]:b}}))
 assert.equal(invalid.github,null);assert.equal(invalid.pages,null)
 const base={enabled:true,pending:false,running:false,lastError:null,entry:{published:true,github:false,pages:false}}

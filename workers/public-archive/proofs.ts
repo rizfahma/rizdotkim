@@ -4,7 +4,9 @@ export interface ArchiveProofs {github:ArchiveProof|null;pages:ArchiveProof|null
 export async function readArchiveProofs(request:typeof fetch=fetch):Promise<ArchiveProofs>{
  const read=async(base:string)=>{
   try{
-   const r=await request(base+'?check='+Date.now(),{headers:{Accept:'application/json','Cache-Control':'no-cache'},redirect:'error',signal:AbortSignal.timeout(7000)})
+   // Workerd supports manual redirects, not the browser's "error" mode.
+   // Reject every non-2xx response below, including redirects.
+   const r=await request(base+'?check='+Date.now(),{headers:{Accept:'application/json','Cache-Control':'no-cache'},redirect:'manual',signal:AbortSignal.timeout(7000)})
    if(!r.ok){await r.body?.cancel();return null}
    const reader=r.body?.getReader();if(!reader)return null
    const parts:Uint8Array[]=[];let size=0

@@ -17,7 +17,7 @@ export const POST:APIRoute=async({request,url})=>{
    const entry=await publicPost(body.post)
    if(!entry?.published)return json({error:'Publish this post first. Drafts stay private.'},409)
    const state=await env.ARCHIVE_SYNC.status()
-   if(entry.version&&state.proofs?.pages?.versions[entry.id]===entry.version)return json({queued:false,current:true})
+   if(entry.version&&state.proofs?.github?.versions[entry.id]===entry.version&&state.proofs?.pages?.versions[entry.id]===entry.version)return json({queued:false,current:true})
   }
   const result=await env.ARCHIVE_SYNC.retry()
   return json(result,result.retryAfter?429:200,result.retryAfter?{'Retry-After':String(result.retryAfter)}:{})
