@@ -122,7 +122,7 @@ export async function sync(){
  files.set('_archive/content.json',Buffer.from(serial))
  files.set('_archive/conversations.json',Buffer.from(JSON.stringify(sorted(conversations),null,2)+'\n'))
  files.set('_archive/loves.json',Buffer.from(JSON.stringify(sorted(loveResult.counts),null,2)+'\n'))
- files.set('_archive/archive.css',Buffer.from('.archive-notice{font:13px/1.7 var(--font-sans,system-ui);color:#555550;margin:0 0 24px;padding:12px 0}.archive-notice a{text-decoration:underline;text-underline-offset:3px}.reader-dock .love-button[role=img]{display:inline-flex;align-items:center;gap:9px;cursor:default}.comment-body{white-space:pre-wrap}\n'))
+ files.set('_archive/archive.css',Buffer.from('.archive-notice{font:13px/1.7 var(--font-sans,system-ui);color:#555550;width:min(920px,calc(100% - 80px));margin:0 auto 24px;padding:12px 0}.home-page .archive-notice{width:min(1040px,calc(100% - 80px))}@media(max-width:900px){.archive-notice,.home-page .archive-notice{width:calc(100% - 64px)}}@media(max-width:600px){.archive-notice,.home-page .archive-notice{width:calc(100% - 44px)}}.archive-notice a{text-decoration:underline;text-underline-offset:3px}.reader-dock .love-button[role=img]{display:inline-flex;align-items:center;gap:9px;cursor:default}.comment-body{white-space:pre-wrap}\n'))
  files.set('robots.txt',Buffer.from('User-agent: *\nAllow: /\n'))
  const redirects=(snapshot.redirects||[]).map(r=>r.source+' '+r.destination+' '+r.status).join('\n')
  files.set('_redirects',Buffer.from(redirects+'\n'))
