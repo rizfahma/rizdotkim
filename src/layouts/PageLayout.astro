@@ -1,6 +1,6 @@
 ---
-import "@styles/global.css"
-import "@styles/reading-experience.css"
+import globalStyles from "@styles/global.css?inline"
+import readingStyles from "@styles/reading-experience.css?inline"
 import BaseHead from "@components/BaseHead.astro"
 import Header from "@components/Header.astro"
 import CommandMenu from "@components/CommandMenu.astro"
@@ -15,4 +15,4 @@ const { title, description, home = false,artwork,showArtwork,seo,article } = Ast
 const settings=await siteSettings(Astro.cache)
 const background=homepageArtwork(artwork)||settings.artwork
 ---
-<!doctype html><html lang="en"><head><BaseHead title={title} siteName={settings.title||SITE.TITLE} description={description} seo={seo} article={article}/></head><body id="top" class:list={[{ "home-page":home }]}><a class="skip-link" href="#main">Skip to content</a><Header name={settings.title}/><main id="main" tabindex="-1"><slot />{!home && settings.showArtwork && (showArtwork??true) && <DitherArt artwork={background}/>}</main><Footer settings={settings}/><CommandMenu /><div class="toast" role="status" aria-live="polite" hidden data-toast></div><script src="../scripts/site.ts"></script></body></html>
+<!doctype html><html lang="en"><head><BaseHead title={title} siteName={settings.title||SITE.TITLE} description={description} seo={seo} article={article}/><style is:inline set:html={globalStyles+readingStyles}/></head><body id="top" class:list={[{ "home-page":home }]}><a class="skip-link" href="#main">Skip to content</a><Header name={settings.title}/><main id="main" tabindex="-1"><slot />{!home && settings.showArtwork && (showArtwork??true) && <DitherArt artwork={background}/>}</main><Footer settings={settings}/><CommandMenu /><div class="toast" role="status" aria-live="polite" hidden data-toast></div><script src="../scripts/site.ts"></script></body></html>

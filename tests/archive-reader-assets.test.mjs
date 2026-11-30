@@ -8,7 +8,7 @@ import {init,parse} from 'es-module-lexer'
 const directory=await fs.mkdtemp(path.join(os.tmpdir(),'riz-archive-assets-'))
 const originalFetch=globalThis.fetch,originalArgs=[...process.argv],requests=[]
 const files=new Map([
- ['/', '<!doctype html><title>Home</title><main>Public writing</main><script type="module" src="/_astro/home.js"></script>'],
+ ['/', '<!doctype html><title>Home</title><style>@font-face{font-family:Example;src:url("/_astro/display.woff2")}</style><main>Public writing</main><script type="module" src="/_astro/home.js"></script>'],
  ['/blog/entry/', '<!doctype html><title>Entry</title><main>Public article</main><script type="module" src="/_astro/reader.js"></script>'],
  ['/_astro/home.js','import "./site.js";'],
  ['/_astro/site.js','import {remember} from "./reading-memory.js"; export {save} from "./saved.js"; remember();'],
@@ -16,6 +16,7 @@ const files=new Map([
  ['/_astro/reading-memory.js','export function remember(){}'],
  ['/_astro/saved.js','export function save(){}'],
  ['/_astro/lazy.js','export default "loaded";'],
+ ['/_astro/display.woff2','public-font-fixture'],
  ['/search-index.json','[]'],['/rss.xml','<rss/>'],
 ])
 const snapshot={format:1,site:'https://riz.kim',collections:{posts:[{id:'public',slug:'entry',engagementKey:'public',data:{title:'Public entry'}}]},routes:['/','/blog/entry/'],versions:{public:'published-only'}}
@@ -40,6 +41,7 @@ try{
   for(const imp of imports){if(!imp.specifier)continue;const target=new URL(imp.specifier,new URL(file,'https://archive.example'));await fs.access(path.join(directory,target.pathname))}
  }
  assert(requests.includes('/_astro/reading-memory.js'))
+ assert.equal(await fs.readFile(path.join(directory,'_astro/display.woff2'),'utf8'),'public-font-fixture','Inline CSS dependencies must remain available in the archive')
  assert.equal(requests.filter(p=>p==='/_astro/reading-memory.js').length,1,'Shared reader module is fetched once')
  assert.deepEqual(JSON.parse(await fs.readFile(path.join(directory,'_archive/loves.json'),'utf8')),{public:7})
  console.log('Public archive includes side-effect, shared, re-exported and literal dynamic module dependencies; archived loves are retained.')

@@ -32,6 +32,12 @@ function outputAsset(url,type){
  const ext=type.startsWith('image/')?'.'+({'image/svg+xml':'svg','image/jpeg':'jpg','image/avif':'avif','image/webp':'webp','image/png':'png','image/gif':'gif'}[type.split(';')[0]]||'img'):path.extname(url.pathname).slice(0,8)||'.bin'
  return '/_archive/assets/'+hash(url.href).slice(0,24)+ext
 }
+async function cssAssets(css,base,stack){
+ const replacements=[]
+ for(const m of css.matchAll(/url\(\s*(['"]?)([^)'"\s]+)\1\s*\)/g)){if(/^(?:data:|#)/.test(m[2]))continue;replacements.push([m[2],await asset(m[2],base,stack)])}
+ for(const[from,to]of replacements)css=css.replaceAll(from,to)
+ return css
+}
 async function asset(input,base=source,stack=new Set()){
  const url=new URL(input,base);url.hash=''
  if(!sameSite(url)){
@@ -45,9 +51,7 @@ async function asset(input,base=source,stack=new Set()){
   try{result=await fetchPublic(sameSite(url)?new URL(url.pathname+url.search,source):url)}catch(error){if(sameSite(url))throw error;optionalFailures.push(url.hostname);return input}
   const target=outputAsset(url,result.type);let body=result.body
   if(result.type.includes('text/css')){
-   let css=body.toString();const replacements=[]
-   for(const m of css.matchAll(/url\(\s*(['"]?)([^)'"\s]+)\1\s*\)/g)){if(/^(?:data:|#)/.test(m[2]))continue;replacements.push([m[2],await asset(m[2],url,nextStack)])}
-   for(const[from,to]of replacements)css=css.replaceAll(from,to);body=Buffer.from(css)
+   body=Buffer.from(await cssAssets(body.toString(),url,nextStack))
   }else if(/javascript/.test(result.type)||url.pathname.endsWith('.js')){
    let js=body.toString();const [imports]=parse(js);const replacements=[]
    for(const imp of imports){const ref=imp.specifier;if(ref&&!imp.typeOnly&&!imp.glob&&/^(?:\.?\.?\/|https?:)/.test(ref))replacements.push([ref,await asset(ref,url,nextStack)])}
@@ -102,6 +106,9 @@ export async function sync(){
   })
   $('a[aria-label="Join the conversation"]').attr('aria-label','Read archived comments').find('.action-wide').text('Read comments')
   $('a[href]').each((_,el)=>{const node=$(el),href=node.attr('href');if(node.is('[data-archive-live]'))return;try{const target=new URL(href,new URL(url.pathname,source));if(sameSite(target)&&!privatePath(target.pathname))node.attr('href',target.pathname+target.search+target.hash)}catch{}})
+  // Public critical CSS may be inlined to remove a cold-load round trip.
+  // Keep its fonts and other dependencies just as we do linked stylesheets.
+  for(const el of $('style').toArray()){const node=$(el);node.html(await cssAssets(node.html()||'',url,new Set()))}
   // Resolve every linked reader asset. Files retain their original paths; query images get immutable archive paths.
   for(const el of $('script[src],link[rel="stylesheet"][href],link[rel="icon"][href],link[rel="preload"][href],img[src],use[href],source[src]').toArray()){
    const node=$(el),attribute=node.is('link,use')?'href':'src',ref=node.attr(attribute)
