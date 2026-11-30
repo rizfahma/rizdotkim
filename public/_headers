@@ -17,3 +17,7 @@
 
 /js/*
   Cache-Control: public, max-age=0, must-revalidate
+
+# This artwork's versioned URL changes whenever its content changes.
+/artwork/geometric-engine-v1.webp
+  Cache-Control: public, max-age=31536000, immutable

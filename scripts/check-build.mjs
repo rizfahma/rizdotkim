@@ -13,6 +13,7 @@ assert.deepEqual(config.services.map(({binding,service,entrypoint})=>({binding,s
 if(!preview){assert.equal(config.vars.LOVES_BACKEND,'pages-origin');assert.equal(config.vars.SITE_URL,'https://riz.kim')}
 assert(config.assets.run_worker_first.includes('/_emdash/*'),'CMS must pass through the owner guard')
 assert((await stat('public/artwork/epic-flowers.webp')).size<50000)
+assert((await stat('public/artwork/geometric-engine-v1.webp')).size<35000,'Keep the geometric hero below 35KB')
 assert(!(await readdir('public/artwork')).includes('mountain-guardian.webp'))
 // Long-lived caching is safe only for fonts with build-generated version URLs.
 const assets=await readdir('dist/client/_astro')
