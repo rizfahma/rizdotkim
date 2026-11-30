@@ -11,7 +11,7 @@ async function json(response:Response){
 }
 export class GitHubJobs {
  private credentials:Credentials;private request:typeof fetch;private cached:{token:string;expires:number}|null=null
- constructor(credentials:Credentials,request:typeof fetch=fetch){this.credentials=credentials;this.request=request}
+ constructor(credentials:Credentials,request:typeof fetch=fetch){this.credentials=credentials;this.request=(input,init)=>request(input,init)}
  private async token(){
   if(this.cached&&this.cached.expires>Date.now()+60000)return this.cached.token
   const c=this.credentials;if(!/^\d+$/.test(c.GITHUB_APP_ID)||!/^\d+$/.test(c.GITHUB_INSTALLATION_ID)||!/^\d+$/.test(c.GITHUB_REPOSITORY_ID)||!c.GITHUB_APP_PRIVATE_KEY)throw Error('github_app_not_configured')

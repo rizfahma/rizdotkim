@@ -19,9 +19,9 @@
     "head_sampling_rate": 0.1
   },
   "vars": {
-    "SYNC_ENABLED": "false",
-    "GITHUB_APP_ID": "",
-    "GITHUB_INSTALLATION_ID": "",
+    "SYNC_ENABLED": "true",
+    "GITHUB_APP_ID": "5985484",
+    "GITHUB_INSTALLATION_ID": "187321622",
     "GITHUB_REPOSITORY_ID": "791464684"
   },
   "durable_objects": {
