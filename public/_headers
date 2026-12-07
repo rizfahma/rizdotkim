@@ -1,5 +1,6 @@
 # Cloudflare Pages syntax: path, then indented Header: value.
 /*
+  Strict-Transport-Security: max-age=31536000
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

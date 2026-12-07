@@ -4,10 +4,11 @@ import {onRequest as loves} from '../functions/api/loves'
 import {onRequest as adminApi} from '../functions/api/admin/[[path]]'
 import {authorizeAdmin} from '../server/admin-auth'
 import {ownedImageSource} from '../shared/media-source'
+import {secureResponse} from '../server/response-security'
 export {PluginBridge}
 // Bridge the DOM and workerd stream declarations while preserving backpressure.
 function webStream(body:{getReader:()=>{read:()=>Promise<{done:boolean;value?:Uint8Array}>;cancel:(reason?:unknown)=>Promise<void>}}){const reader=body.getReader();return new ReadableStream<Uint8Array>({async pull(controller){const part=await reader.read();if(part.done)controller.close();else if(part.value)controller.enqueue(part.value)},cancel(reason){return reader.cancel(reason)}})}
-async function fetch(request:Request,env:Cloudflare.Env,ctx:ExecutionContext){
+async function handleRequest(request:Request,env:Cloudflare.Env,ctx:ExecutionContext){
  const url=new URL(request.url);const local=['localhost','127.0.0.1'].includes(url.hostname)
  const siteHost=new URL(env.SITE_URL||'https://riz.kim').hostname
  if(!local&&url.hostname!==siteHost)return new Response('Not found',{status:404})
@@ -36,4 +37,5 @@ async function fetch(request:Request,env:Cloudflare.Env,ctx:ExecutionContext){
  if(path.startsWith('/_emdash/admin')&&headers.get('Content-Type')?.includes('text/html')){const themed=new HTMLRewriter().on('head',{element(el){el.append('<script src="/cms-theme.js"></script><link rel="stylesheet" href="/cms-silver.css">',{html:true})}}).transform(final);return new Response(themed.body?webStream(themed.body):null,{status:themed.status,headers:[...themed.headers]})}
  return final
 }
+async function fetch(request:Request,env:Cloudflare.Env,ctx:ExecutionContext){return secureResponse(await handleRequest(request,env,ctx),request)}
 export default {...handler,fetch,scheduled:createScheduledHandler()}
