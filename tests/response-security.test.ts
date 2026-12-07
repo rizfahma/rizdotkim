@@ -19,3 +19,7 @@ test('CMS embeds retain same-origin access and public media stays cacheable',()=
  assert.equal(result.headers.get('ETag'),'"image-v1"');
  assert.equal(result.headers.get('X-Frame-Options'),'DENY');
 });
+test('an explicit private referrer policy stays stricter than the site default',()=>{
+ const response=secureResponse(new Response(null,{headers:{'Referrer-Policy':'no-referrer'}}),new Request('https://riz.kim/api/admin'));
+ assert.equal(response.headers.get('Referrer-Policy'),'no-referrer');
+});

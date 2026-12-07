@@ -2,7 +2,7 @@ export function secureResponse(response:Response,request:Request){
  const headers=new Headers(response.headers),url=new URL(request.url),cms=url.pathname.startsWith('/_emdash');
  headers.set('X-Content-Type-Options','nosniff');
  headers.set('X-Frame-Options',cms?'SAMEORIGIN':'DENY');
- headers.set('Referrer-Policy','strict-origin-when-cross-origin');
+ if(!['no-referrer','same-origin','strict-origin'].includes(headers.get('Referrer-Policy')||''))headers.set('Referrer-Policy','strict-origin-when-cross-origin');
  headers.set('Permissions-Policy','geolocation=(), microphone=(), camera=()');
  if(url.protocol==='https:')headers.set('Strict-Transport-Security','max-age=31536000');
  if(cms||/^\/(?:admin|api)(?:\/|$)/.test(url.pathname)){
